@@ -10,11 +10,14 @@
   <div id="capa-fondo" class="capa-fondo"></div>
   <header class="barra">
     <h1 id="titulo-proyecto" data-fijo="1">Proyectos</h1>
+    <button type="button" id="btn-toggle-crear" class="btn">+ Crear proyecto</button>
   </header>
-  <main class="form-box">
-    <form id="form-proyecto" class="panel">
-      <h2>Crear proyecto</h2>
+
+  <main class="form-box proyectos-main">
+    <form id="form-proyecto" class="panel" style="display:none;">
+      <h2>Nuevo proyecto</h2>
       <label>Nombre del proyecto<input type="text" id="proy-nombre" required></label>
+      <label>Descripcion corta (opcional)<input type="text" id="proy-desc" placeholder="Ej. Inventario de salon y tintes"></label>
       <label>Color del proyecto
         <select id="proy-tema">
           <option value="neutro">Neutro</option>
@@ -28,11 +31,10 @@
         <span>Logo de marca (opcional)</span>
         <input type="file" id="proy-logo" accept="image/*">
       </label>
-      <img id="previa-logo" class="previa-logo" alt="Vista previa del logo">
       <button type="button" id="quitar-logo" class="btn-secundario" style="display:none;">Quitar logo</button>
       <label>Mostrar en encabezado
         <select id="proy-modo-marca">
-          <option value="solo-logo">Solo logo (reemplaza nombre)</option>
+          <option value="solo-logo">Solo logo</option>
           <option value="logo-y-nombre">Logo y nombre</option>
           <option value="solo-nombre">Solo nombre</option>
         </select>
@@ -41,48 +43,28 @@
         <span>Foto de fondo (opcional)</span>
         <input type="file" id="proy-fondo" accept="image/*">
       </label>
-      <img id="previa-fondo" class="previa" alt="Vista previa del fondo">
-      <button type="button" id="quitar-fondo" class="btn-secundario">Quitar foto de fondo</button>
-      <button type="submit" class="btn">Crear y activar</button>
+      <button type="button" id="quitar-fondo" class="btn-secundario" style="display:none;">Quitar foto de fondo</button>
+
+      <div class="minivista-wrap">
+        <span class="minivista-etiqueta">Vista previa</span>
+        <div id="preview-crear" class="minivista-caja" data-tema="neutro">
+          <div class="minivista-barra">
+            <span class="minivista-marca"></span>
+          </div>
+          <p class="minivista-desc"></p>
+        </div>
+      </div>
+
+      <div class="acciones-fila">
+        <button type="button" id="btn-cancelar-crear" class="btn-secundario">Cancelar</button>
+        <button type="submit" class="btn">Guardar y entrar</button>
+      </div>
     </form>
 
-    <section id="seccion-editar" class="panel" style="display:none;">
-      <h2 id="nombre-actual-titulo">Proyecto actual</h2>
-      <label>Cambiar color
-        <select id="editar-tema">
-          <option value="neutro">Neutro</option>
-          <option value="rosa">Rosa</option>
-          <option value="azul">Azul</option>
-          <option value="esmeralda">Esmeralda</option>
-          <option value="ambar">Ambar</option>
-        </select>
-      </label>
-      <label class="btn-foto">
-        <span>Cambiar o agregar logo de marca</span>
-        <input type="file" id="editar-logo" accept="image/*">
-      </label>
-      <img id="editar-previa-logo" class="previa-logo" alt="Logo actual del proyecto">
-      <label>Mostrar en encabezado
-        <select id="editar-modo-marca">
-          <option value="solo-logo">Solo logo (reemplaza nombre)</option>
-          <option value="logo-y-nombre">Logo y nombre</option>
-          <option value="solo-nombre">Solo nombre</option>
-        </select>
-      </label>
-      <button type="button" id="quitar-logo-actual" class="btn-secundario">Quitar logo actual</button>
-      <label class="btn-foto">
-        <span>Cambiar foto de fondo</span>
-        <input type="file" id="editar-fondo" accept="image/*">
-      </label>
-      <button type="button" id="quitar-fondo-actual" class="btn-secundario">Quitar fondo</button>
-      <div class="acciones-fila">
-        <button type="button" id="btn-duplicar" class="btn-secundario">Duplicar proyecto</button>
-        <button type="button" id="btn-exportar-proy" class="btn-secundario">Exportar solo este</button>
-      </div>
-      <button type="button" id="btn-borrar-proy" class="btn-peligro">Borrar proyecto actual</button>
-      <p id="estado-proy" class="estado"></p>
-    </section>
+    <section id="lista-proyectos" class="lista-bloques-proy"></section>
+    <p id="estado-proy" class="estado"></p>
   </main>
+
   <nav class="nav">
     <a href="index.html">Vitrina</a>
     <a href="agregar.html">+ Foto</a>

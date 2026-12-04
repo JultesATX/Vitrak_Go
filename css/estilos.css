@@ -459,3 +459,151 @@ select:focus {
   color: #ffffff;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
 }
+
+.proyectos-main {
+  max-width: 680px;
+}
+
+.lista-bloques-proy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bloque-proy {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bloque-proy-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bloque-proy-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bloque-proy-titulo {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.bloque-proy-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.bloque-proy-controles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-tuerca {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--txt);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panel-ajustes-proy {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.minivista-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.minivista-etiqueta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.minivista-caja {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  padding: 12px;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.minivista-caja[data-tema="rosa"] { background: #fdf4f8; border-color: #f3c6db; color: #831843; }
+.minivista-caja[data-tema="azul"] { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+.minivista-caja[data-tema="esmeralda"] { background: #ecfdf5; border-color: #a7f3d0; color: #064e3b; }
+.minivista-caja[data-tema="ambar"] { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+
+.minivista-fondo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.minivista-barra {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.minivista-marca {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.minivista-marca img {
+  height: 28px;
+  width: auto;
+  max-width: 110px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.minivista-desc {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 0.84rem;
+  opacity: 0.85;
+}
