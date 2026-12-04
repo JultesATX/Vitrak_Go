@@ -20,6 +20,26 @@ document.getElementById("importar").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const data = JSON.parse(await file.text());
+
+  if (data.proyecto && Array.isArray(data.productos)) {
+    const nuevoId = await guardarProyecto({
+      nombre: data.proyecto.nombre || "Proyecto importado",
+      tema: data.proyecto.tema || "neutro",
+      fondo: data.proyecto.fondo || ""
+    });
+    for (const item of data.productos) {
+      const copia = { ...item };
+      delete copia.id;
+      copia.proyectoId = nuevoId;
+      await agregarProducto(copia);
+    }
+    await cambiarProyectoActivo(nuevoId);
+    const proyAct = await obtenerProyectoActivo();
+    await aplicarTemaProyecto(proyAct);
+    document.getElementById("estado").textContent = `Proyecto importado con ${data.productos.length} productos.`;
+    return;
+  }
+
   const proys = Array.isArray(data.proyectos) ? data.proyectos : [];
   const prods = Array.isArray(data.productos) ? data.productos : [];
   const mapaId = new Map();

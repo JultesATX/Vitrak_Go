@@ -257,6 +257,12 @@ body {
   font-size: 1.05rem;
 }
 
+.acciones-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
 label {
   display: flex;
   flex-direction: column;
@@ -326,6 +332,16 @@ select:focus {
   background: #ffffff;
   color: var(--txt);
   font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-peligro {
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid #991b1b;
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-weight: 700;
   cursor: pointer;
 }
 

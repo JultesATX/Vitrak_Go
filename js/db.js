@@ -45,6 +45,27 @@ async function guardarProyecto(proy) {
   });
 }
 
+async function borrarProyectoYProductos(proyectoId) {
+  const db = await abrirDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([STORE_PROYECTOS, STORE_PRODUCTOS], "readwrite");
+    tx.objectStore(STORE_PROYECTOS).delete(Number(proyectoId));
+    const prodStore = tx.objectStore(STORE_PRODUCTOS);
+    const req = prodStore.openCursor();
+    req.onsuccess = (e) => {
+      const cursor = e.target.result;
+      if (cursor) {
+        if (cursor.value.proyectoId === Number(proyectoId)) {
+          cursor.delete();
+        }
+        cursor.continue();
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 async function leerAjuste(clave) {
   const db = await abrirDB();
   return new Promise((resolve, reject) => {
@@ -79,7 +100,7 @@ async function obtenerProyectoActivo() {
 }
 
 async function cambiarProyectoActivo(id) {
-  await escribirAjuste("proyectoActivoId", Number(id));
+  await escribirAjuste("proyectoActivoId", id === null ? null : Number(id));
 }
 
 async function aplicarTemaProyecto(proy) {

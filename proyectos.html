@@ -34,7 +34,7 @@
     </form>
 
     <section id="seccion-editar" class="panel" style="display:none;">
-      <h2>Proyecto actual</h2>
+      <h2 id="nombre-actual-titulo">Proyecto actual</h2>
       <label>Cambiar color
         <select id="editar-tema">
           <option value="neutro">Neutro</option>
@@ -49,6 +49,11 @@
         <input type="file" id="editar-fondo" accept="image/*">
       </label>
       <button type="button" id="quitar-fondo-actual" class="btn-secundario">Quitar fondo</button>
+      <div class="acciones-fila">
+        <button type="button" id="btn-duplicar" class="btn-secundario">Duplicar proyecto</button>
+        <button type="button" id="btn-exportar-proy" class="btn-secundario">Exportar solo este</button>
+      </div>
+      <button type="button" id="btn-borrar-proy" class="btn-peligro">Borrar proyecto actual</button>
       <p id="estado-proy" class="estado"></p>
     </section>
   </main>
