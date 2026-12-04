@@ -4,6 +4,47 @@ const STORE_PRODUCTOS = "productos";
 const STORE_PROYECTOS = "proyectos";
 const STORE_AJUSTES = "ajustes";
 
+function normalizarTexto(texto) {
+  return String(texto || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function similitudTexto(a, b) {
+  const na = normalizarTexto(a);
+  const nb = normalizarTexto(b);
+  if (!na || !nb) return 0;
+  if (na === nb) return 1;
+  if (na.includes(nb) || nb.includes(na)) {
+    return Math.min(na.length, nb.length) / Math.max(na.length, nb.length);
+  }
+  const tokensA = new Set(na.split(" "));
+  const tokensB = new Set(nb.split(" "));
+  let comunes = 0;
+  tokensA.forEach((t) => {
+    if (tokensB.has(t)) comunes += 1;
+  });
+  const union = new Set([...tokensA, ...tokensB]).size;
+  return union > 0 ? comunes / union : 0;
+}
+
+function buscarProductoSimilar(productos, nombreCandidato) {
+  let mejor = null;
+  let mejorScore = 0;
+  for (const prod of productos) {
+    const score = similitudTexto(prod.nombre, nombreCandidato);
+    if (score >= 0.72 && score > mejorScore) {
+      mejor = prod;
+      mejorScore = score;
+    }
+  }
+  return mejor;
+}
+
 function abrirDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -152,6 +193,16 @@ async function guardarCambios(prod) {
     const tx = db.transaction(STORE_PRODUCTOS, "readwrite");
     const req = tx.objectStore(STORE_PRODUCTOS).put(prod);
     req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function borrarProductoDefinitivo(id) {
+  const db = await abrirDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_PRODUCTOS, "readwrite");
+    const req = tx.objectStore(STORE_PRODUCTOS).delete(Number(id));
+    req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
   });
 }

@@ -16,6 +16,34 @@
     </div>
     <input type="search" id="buscar" placeholder="Buscar producto...">
   </header>
+
+  <section id="modal-editar" class="modal-fondo" style="display:none;" aria-modal="true">
+    <form id="form-editar-prod" class="panel modal-panel">
+      <h2>Editar producto</h2>
+      <label class="btn-foto">
+        <span>Cambiar o agregar foto (opcional)</span>
+        <input type="file" id="edit-foto" accept="image/*" capture="environment">
+      </label>
+      <img id="edit-previa" class="previa" alt="Vista previa">
+      <button type="button" id="edit-quitar-foto" class="btn-secundario">Quitar foto</button>
+      <label>Nombre<input type="text" id="edit-nombre" required></label>
+      <label>Precio<input type="number" id="edit-precio" step="0.01" min="0" required></label>
+      <label>Cantidad<input type="number" id="edit-cantidad" min="0" required></label>
+      <label>Figura guia
+        <select id="edit-figura">
+          <option value="circulo">Circulo</option>
+          <option value="cuadro">Cuadro</option>
+          <option value="triangulo">Triangulo</option>
+          <option value="rombo">Rombo</option>
+        </select>
+      </label>
+      <div class="acciones-fila">
+        <button type="button" id="cancelar-editar" class="btn-secundario">Cancelar</button>
+        <button type="submit" class="btn">Guardar cambios</button>
+      </div>
+    </form>
+  </section>
+
   <main id="catalogo" class="grid"></main>
   <nav class="nav">
     <a href="index.html" class="activo">Vitrina</a>

@@ -21,20 +21,47 @@ async function cargarVendidos() {
   lista.forEach((p) => {
     const card = document.createElement("article");
     card.className = "tarjeta vendida";
-    const img = document.createElement("img");
-    img.src = p.foto;
-    img.alt = p.nombre;
+
+    let visual;
+    if (p.foto) {
+      visual = document.createElement("img");
+      visual.src = p.foto;
+      visual.alt = p.nombre;
+    } else {
+      visual = document.createElement("div");
+      visual.className = "sin-foto-box";
+      visual.textContent = "Sin foto";
+    }
+
     const nom = document.createElement("strong");
     nom.className = "tachado";
     nom.textContent = `${p.nombre} - VENDIDO`;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = "Devolver";
-    btn.addEventListener("click", async () => {
+
+    const fila = document.createElement("div");
+    fila.className = "tarjeta-fila";
+
+    const btnDevolver = document.createElement("button");
+    btnDevolver.type = "button";
+    btnDevolver.className = "btn-principal";
+    btnDevolver.textContent = "Devolver";
+    btnDevolver.addEventListener("click", async () => {
       await guardarCambios({ ...p, vendido: false, cantidad: Math.max(1, p.cantidad) });
       cargarVendidos();
     });
-    card.append(img, nom, btn);
+
+    const btnBorrar = document.createElement("button");
+    btnBorrar.type = "button";
+    btnBorrar.className = "btn-alerta";
+    btnBorrar.textContent = "Borrar";
+    btnBorrar.addEventListener("click", async () => {
+      if (!confirm(`¿Borrar "${p.nombre}" del historial de vendidos?`)) return;
+      if (!confirm(`Segunda confirmacion: ¿borrar definitivamente "${p.nombre}"?`)) return;
+      await borrarProductoDefinitivo(p.id);
+      cargarVendidos();
+    });
+
+    fila.append(btnDevolver, btnBorrar);
+    card.append(visual, nom, fila);
     box.appendChild(card);
   });
 }
