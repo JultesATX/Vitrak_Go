@@ -197,60 +197,94 @@ async function cambiarProyectoActivo(id) {
   await escribirAjuste("proyectoActivoId", id === null ? null : Number(id));
 }
 
-function renderizarBannerPerfil(proy) {
-  let bannerWrap = document.getElementById("banner-proyecto");
-  if (!bannerWrap) {
-    const header = document.querySelector("header.barra");
-    if (!header) return;
-    bannerWrap = document.createElement("section");
-    bannerWrap.id = "banner-proyecto";
-    bannerWrap.className = "banner-proyecto";
-    bannerWrap.innerHTML = `
-      <div class="banner-proyecto-caja">
-        <img class="banner-portada" alt="Portada del proyecto" style="display:none;">
-        <div class="banner-pie">
-          <img class="banner-avatar" alt="Logo del proyecto" style="display:none;">
-          <div class="banner-detalles">
-            <strong class="banner-nombre"></strong>
-            <p class="banner-desc"></p>
-          </div>
-        </div>
-      </div>
-    `;
-    header.insertAdjacentElement("afterend", bannerWrap);
+function renderMarcaEnContenedor(contenedor, proy) {
+  contenedor.innerHTML = "";
+  const modo = proy.modoMarca || (proy.logo ? "solo-logo" : "solo-nombre");
+  const tieneLogo = Boolean(proy.logo);
+
+  if (tieneLogo && (modo === "solo-logo" || modo === "logo-y-nombre")) {
+    const img = document.createElement("img");
+    img.src = proy.logo;
+    img.alt = proy.nombre || "Logo";
+    contenedor.appendChild(img);
   }
 
-  if (!proy || (!proy.banner && !proy.descripcion && !proy.logo)) {
+  if (!tieneLogo || modo === "solo-nombre" || modo === "logo-y-nombre") {
+    const span = document.createElement("span");
+    span.textContent = proy.nombre || "Proyecto";
+    contenedor.appendChild(span);
+  }
+}
+
+function renderizarBannerPerfil(proy, onToggleAjustes) {
+  const bannerWrap = document.getElementById("banner-proyecto");
+  if (!bannerWrap) return;
+
+  if (!proy) {
     bannerWrap.classList.remove("visible");
+    bannerWrap.innerHTML = "";
     return;
   }
 
-  const portada = bannerWrap.querySelector(".banner-portada");
-  const avatar = bannerWrap.querySelector(".banner-avatar");
-  const nombreEl = bannerWrap.querySelector(".banner-nombre");
-  const descEl = bannerWrap.querySelector(".banner-desc");
+  bannerWrap.innerHTML = "";
+  const caja = document.createElement("div");
+  caja.className = "banner-proyecto-caja";
 
   if (proy.banner) {
+    const portada = document.createElement("img");
     portada.src = proy.banner;
-    portada.style.display = "block";
-  } else {
-    portada.style.display = "none";
+    portada.alt = `Portada de ${proy.nombre}`;
+    portada.className = "banner-portada";
+    caja.appendChild(portada);
   }
+
+  const pie = document.createElement("div");
+  pie.className = "banner-pie";
+
+  const identidad = document.createElement("div");
+  identidad.className = "banner-identidad";
 
   if (proy.logo) {
+    const avatar = document.createElement("img");
     avatar.src = proy.logo;
-    avatar.style.display = "block";
-  } else {
-    avatar.style.display = "none";
+    avatar.alt = proy.nombre;
+    avatar.className = "banner-avatar";
+    identidad.appendChild(avatar);
   }
 
+  const detalles = document.createElement("div");
+  detalles.className = "banner-detalles";
+
+  const nombreEl = document.createElement("strong");
+  nombreEl.className = "banner-nombre";
   nombreEl.textContent = proy.nombre || "";
-  descEl.textContent = proy.descripcion || "";
-  descEl.style.display = proy.descripcion ? "block" : "none";
+  detalles.appendChild(nombreEl);
+
+  if (proy.descripcion) {
+    const descEl = document.createElement("p");
+    descEl.className = "banner-desc";
+    descEl.textContent = proy.descripcion;
+    detalles.appendChild(descEl);
+  }
+
+  identidad.appendChild(detalles);
+  pie.appendChild(identidad);
+
+  if (typeof onToggleAjustes === "function") {
+    const btnAjustes = document.createElement("button");
+    btnAjustes.type = "button";
+    btnAjustes.className = "btn-tuerca";
+    btnAjustes.textContent = "⚙ Ajustes";
+    btnAjustes.addEventListener("click", onToggleAjustes);
+    pie.appendChild(btnAjustes);
+  }
+
+  caja.appendChild(pie);
+  bannerWrap.appendChild(caja);
   bannerWrap.classList.add("visible");
 }
 
-async function aplicarTemaProyecto(proy) {
+async function aplicarTemaProyecto(proy, onToggleAjustes = null) {
   const tema = proy && proy.tema ? proy.tema : "neutro";
   document.body.dataset.tema = tema;
   if (tema === "rgb" && proy && proy.rgb) {
@@ -283,17 +317,13 @@ async function aplicarTemaProyecto(proy) {
       img.alt = proy.nombre;
       img.className = "logo-marca";
       el.parentElement.insertBefore(img, el);
-      if (modo === "solo-logo") {
-        el.textContent = "";
-      } else {
-        el.textContent = proy.nombre;
-      }
+      el.textContent = modo === "solo-logo" ? "" : proy.nombre;
     } else {
       el.textContent = proy.nombre;
     }
   });
 
-  renderizarBannerPerfil(proy);
+  renderizarBannerPerfil(proy, onToggleAjustes);
 
   const capa = document.getElementById("capa-fondo");
   if (capa) {

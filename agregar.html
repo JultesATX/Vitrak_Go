@@ -12,13 +12,14 @@
     <h1 id="titulo-proyecto" data-fijo="1">Nuevo Producto</h1>
   </header>
   <main class="form-box">
-    <p id="aviso-sin-proyecto" class="aviso" style="display:none;">Primero crea un proyecto en la pestana Proyectos.</p>
+    <p id="aviso-sin-proyecto" class="aviso" style="display:none;">Primero crea un proyecto en Vitrina.</p>
     <form id="form-prod" class="panel">
       <label class="btn-foto">
-        <span>Tomar o elegir foto</span>
-        <input type="file" id="foto" accept="image/*" capture="environment" required>
+        <span>Tomar o elegir foto (opcional)</span>
+        <input type="file" id="foto" accept="image/*" capture="environment">
       </label>
       <img id="previa" class="previa" alt="Foto del producto">
+      <button type="button" id="quitar-foto" class="btn-secundario" style="display:none;">Quitar foto</button>
       <label>Nombre<input type="text" id="nombre" required></label>
       <label>Precio<input type="number" id="precio" step="0.01" min="0" required></label>
       <label>Cantidad<input type="number" id="cantidad" min="1" value="1" required></label>
@@ -37,7 +38,6 @@
     <a href="index.html">Vitrina</a>
     <a href="agregar.html" class="activo">+ Foto</a>
     <a href="historial.html">Vendidos</a>
-    <a href="proyectos.html">Proyectos</a>
     <a href="respaldo.html">Copia</a>
   </nav>
   <script src="js/db.js"></script>
