@@ -4,10 +4,12 @@ let proyectoActual = null;
 let dentroDeProyecto = false;
 let editandoProd = null;
 let editFotoActual = "";
+let nuevoProdFoto = "";
 let nuevoLogo = "";
 let nuevoBanner = "";
 let nuevoFondo = "";
 let ajustesAbiertos = false;
+let agregarProdAbierto = false;
 
 const TEMAS_VISUALES = [
   ["neutro", "#334155", ""],
@@ -97,6 +99,14 @@ function abrirPanelCrearProyecto(forzarAbrir = false) {
     montarPills("crear-fondo-modos", FONDOS_VISUALES, document.getElementById("proy-tipo-fondo"), "fmodo", actualizarVistaPreviaCrear);
     actualizarVistaPreviaCrear();
   }
+}
+
+function sincronizarPanelesProyecto() {
+  const secProd = document.getElementById("panel-agregar-prod");
+  if (secProd) {
+    secProd.style.display = proyectoActual && agregarProdAbierto ? "flex" : "none";
+  }
+  renderPanelAjustesActivo();
 }
 
 function obtenerRgbCrear() {
@@ -590,6 +600,7 @@ function renderPanelAjustesActivo() {
     await cambiarProyectoActivo(restantes.length > 0 ? restantes[0].id : null);
     dentroDeProyecto = false;
     ajustesAbiertos = false;
+    agregarProdAbierto = false;
     await cargar();
   });
 
@@ -611,6 +622,7 @@ function renderAlbumes(filtro = "") {
       proyectoActual = proy;
       dentroDeProyecto = true;
       ajustesAbiertos = false;
+      agregarProdAbierto = false;
       await cargar();
     });
 
@@ -668,6 +680,93 @@ function crearElementoVisual(prod) {
   box.textContent = "🖼?";
   return box;
 }
+
+function resetearFormNuevoProducto() {
+  nuevoProdFoto = "";
+  document.getElementById("form-agregar-prod-vista").reset();
+  document.getElementById("nuevo-prod-cantidad").value = "1";
+  const previa = document.getElementById("nuevo-prod-previa");
+  previa.src = "";
+  previa.classList.remove("visible");
+  document.getElementById("nuevo-prod-quitar-foto").style.display = "none";
+}
+
+document.getElementById("nuevo-prod-foto").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  nuevoProdFoto = await comprimirFoto(file);
+  const previa = document.getElementById("nuevo-prod-previa");
+  previa.src = nuevoProdFoto;
+  previa.classList.add("visible");
+  document.getElementById("nuevo-prod-quitar-foto").style.display = "block";
+});
+
+document.getElementById("nuevo-prod-quitar-foto").addEventListener("click", () => {
+  nuevoProdFoto = "";
+  document.getElementById("nuevo-prod-foto").value = "";
+  const previa = document.getElementById("nuevo-prod-previa");
+  previa.src = "";
+  previa.classList.remove("visible");
+  document.getElementById("nuevo-prod-quitar-foto").style.display = "none";
+});
+
+document.getElementById("btn-agregar-prod-vista").addEventListener("click", () => {
+  if (!proyectoActual) return;
+  agregarProdAbierto = !agregarProdAbierto;
+  if (agregarProdAbierto) ajustesAbiertos = false;
+  syncronizarPanelesProyecto();
+});
+
+document.getElementById("btn-cancelar-nuevo-prod").addEventListener("click", () => {
+  agregarProdAbierto = false;
+  resetearFormNuevoProducto();
+  syncronizarPanelesProyecto();
+});
+
+document.getElementById("form-agregar-prod-vista").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!proyectoActual) return;
+  const nombre = document.getElementById("nuevo-prod-nombre").value.trim();
+  const precio = Number(document.getElementById("nuevo-prod-precio").value);
+  const cantidad = Number(document.getElementById("nuevo-prod-cantidad").value);
+  const figura = document.getElementById("nuevo-prod-figura").value;
+  if (!nombre || !Number.isInteger(cantidad) || cantidad < 1) return;
+
+  const existentes = await listarProductos(proyectoActual.id);
+  const similar = buscarProductoSimilar(existentes, nombre);
+  if (similar) {
+    const resp = prompt(
+      `Ya existe "${similar.nombre}" (${similar.cantidad}). ¿Sumar?`,
+      String(cantidad)
+    );
+    if (resp === null) return;
+    const sumar = Number(resp);
+    if (Number.isInteger(sumar) && sumar >= 1) {
+      await guardarCambios({
+        ...similar,
+        cantidad: similar.cantidad + sumar,
+        vendido: false
+      });
+      resetearFormNuevoProducto();
+      agregarProdAbierto = false;
+      await cargar();
+      return;
+    }
+  }
+
+  await agregarProducto({
+    proyectoId: proyectoActual.id,
+    nombre,
+    precio,
+    cantidad,
+    figura,
+    foto: nuevoProdFoto,
+    vendido: false
+  });
+  resetearFormNuevoProducto();
+  agregarProdAbierto = false;
+  await cargar();
+});
 
 function abrirModalEditar(prod) {
   editandoProd = prod;
@@ -869,7 +968,7 @@ async function cargar() {
   aplicarEstiloProyectoEnDocumento(proyectoActual);
   renderEncabezadoMarcaActiva(proyectoActual);
   renderBannerPaginaProyecto(proyectoActual);
-  renderPanelAjustesActivo();
+  syncronizarPanelesProyecto();
   datos = await listarProductos(proyectoActual.id);
   renderCatalogo(document.getElementById("buscar").value);
 }
@@ -882,12 +981,14 @@ document.getElementById("btn-cancelar-proy").addEventListener("click", () => {
 document.getElementById("btn-volver-albumes").addEventListener("click", () => {
   dentroDeProyecto = false;
   ajustesAbiertos = false;
+  agregarProdAbierto = false;
   cargar();
 });
 
 document.getElementById("btn-tuerca-activa").addEventListener("click", () => {
   ajustesAbiertos = !ajustesAbiertos;
-  renderPanelAjustesActivo();
+  if (ajustesAbiertos) agregarProdAbierto = false;
+  syncronizarPanelesProyecto();
 });
 
 ["proy-nombre", "proy-desc", "proy-tema", "proy-modo-marca", "proy-tipo-fondo"].forEach((id) => {
@@ -963,6 +1064,7 @@ document.getElementById("form-proyecto").addEventListener("submit", async (e) =>
   nuevoFondo = "";
   dentroDeProyecto = true;
   ajustesAbiertos = false;
+  agregarProdAbierto = false;
   await cargar();
 });
 

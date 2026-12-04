@@ -24,6 +24,7 @@
       <div id="encabezado-marca-activa" class="marca-proyecto"></div>
     </div>
     <div class="barra-grupo">
+      <button type="button" id="btn-agregar-prod-vista" class="btn">＋ Producto</button>
       <button type="button" id="btn-tuerca-activa" class="btn-tuerca" title="Ajustes">⚙</button>
       <input type="search" id="buscar" placeholder="🔍 Buscar...">
     </div>
@@ -135,6 +136,32 @@
 
   <section id="vista-proyecto" style="display:none;">
     <section id="banner-proyecto" class="banner-proyecto visible"></section>
+    <section id="panel-agregar-prod" class="form-box" style="display:none;">
+      <form id="form-agregar-prod-vista" class="panel">
+        <h2>＋ Producto</h2>
+        <label class="btn-foto">
+          <span>📷 Foto (opcional)</span>
+          <input type="file" id="nuevo-prod-foto" accept="image/*" capture="environment">
+        </label>
+        <img id="nuevo-prod-previa" class="previa" alt="Vista previa">
+        <button type="button" id="nuevo-prod-quitar-foto" class="btn-secundario" style="display:none;">✕ Sin foto</button>
+        <label>Nombre<input type="text" id="nuevo-prod-nombre" required></label>
+        <label>Precio<input type="number" id="nuevo-prod-precio" step="0.01" min="0" required></label>
+        <label>Cantidad<input type="number" id="nuevo-prod-cantidad" min="1" value="1" required></label>
+        <label>Figura
+          <select id="nuevo-prod-figura">
+            <option value="circulo">● Circulo</option>
+            <option value="cuadro">■ Cuadro</option>
+            <option value="triangulo">▲ Triangulo</option>
+            <option value="rombo">◆ Rombo</option>
+          </select>
+        </label>
+        <div class="acciones-fila">
+          <button type="button" id="btn-cancelar-nuevo-prod" class="btn-secundario">✕</button>
+          <button type="submit" class="btn">💾 Guardar</button>
+        </div>
+      </form>
+    </section>
     <section id="panel-ajustes-activo" class="form-box" style="display:none;"></section>
     <main id="catalogo" class="grid"></main>
   </section>
@@ -168,7 +195,6 @@
 
   <nav class="nav">
     <a href="index.html" class="activo">🛍 Vitrina</a>
-    <a href="agregar.html">＋ Foto</a>
     <a href="historial.html">✓ Vendidos</a>
     <a href="respaldo.html">⇄ Copia</a>
   </nav>
