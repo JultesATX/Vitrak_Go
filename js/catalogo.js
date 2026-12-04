@@ -1,5 +1,7 @@
 let datos = [];
+let todosProyectos = [];
 let proyectoActual = null;
+let dentroDeProyecto = false;
 let editandoProd = null;
 let editFotoActual = "";
 let nuevoLogo = "";
@@ -78,25 +80,6 @@ function montarPillsModo(contId, selectEl, onCambio) {
   });
 }
 
-function mostrarVacio(mensaje, mostrarCrear) {
-  const box = document.getElementById("catalogo");
-  box.innerHTML = "";
-  const div = document.createElement("div");
-  div.className = "vacio";
-  const p = document.createElement("p");
-  p.textContent = mensaje;
-  div.appendChild(p);
-  if (mostrarCrear) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn";
-    btn.textContent = "+ Proyecto";
-    btn.addEventListener("click", () => abrirPanelCrearProyecto(true));
-    div.appendChild(btn);
-  }
-  box.appendChild(div);
-}
-
 function abrirPanelCrearProyecto(forzarAbrir = false) {
   const sec = document.getElementById("panel-crear-proy");
   const abrir = forzarAbrir ? true : sec.style.display === "none";
@@ -169,6 +152,62 @@ function actualizarVistaPreviaCrear() {
   actualizarThumb("crear-thumb-logo", nuevoLogo);
   actualizarThumb("crear-thumb-banner", nuevoBanner);
   actualizarThumb("crear-thumb-fondo", nuevoFondo);
+}
+
+function renderEncabezadoMarcaActiva(proy) {
+  const cont = document.getElementById("encabezado-marca-activa");
+  if (!cont || !proy) return;
+  renderMarcaEnContenedor(cont, proy);
+}
+
+function renderBannerPaginaProyecto(proy) {
+  const wrap = document.getElementById("banner-proyecto");
+  wrap.innerHTML = "";
+  if (!proy) return;
+
+  const caja = document.createElement("div");
+  caja.className = "banner-proyecto-caja";
+
+  if (proy.banner) {
+    const portada = document.createElement("img");
+    portada.src = proy.banner;
+    portada.alt = proy.nombre;
+    portada.className = "banner-portada";
+    caja.appendChild(portada);
+  }
+
+  const pie = document.createElement("div");
+  pie.className = "banner-pie";
+
+  const identidad = document.createElement("div");
+  identidad.className = "banner-identidad";
+
+  if (proy.logo) {
+    const av = document.createElement("img");
+    av.src = proy.logo;
+    av.alt = proy.nombre;
+    av.className = "banner-avatar";
+    identidad.appendChild(av);
+  }
+
+  const detalles = document.createElement("div");
+  detalles.className = "banner-detalles";
+  const nom = document.createElement("strong");
+  nom.className = "banner-nombre";
+  nom.textContent = proy.nombre;
+  detalles.appendChild(nom);
+
+  if (proy.descripcion) {
+    const desc = document.createElement("p");
+    desc.className = "banner-desc";
+    desc.textContent = proy.descripcion;
+    detalles.appendChild(desc);
+  }
+
+  identidad.appendChild(detalles);
+  pie.appendChild(identidad);
+  caja.appendChild(pie);
+  wrap.appendChild(caja);
 }
 
 function renderPanelAjustesActivo() {
@@ -483,13 +522,81 @@ function renderPanelAjustesActivo() {
     if (!confirm(`¿Confirmar borrar "${proyectoActual.nombre}"?`)) return;
     await borrarProyectoYProductos(proyectoActual.id);
     const restantes = await listarProyectos();
-    await cambiarProyectoActivo(restantes.length > 0 ? restantes[0].id : null);
+    if (restantes.length > 0) {
+      await cambiarProyectoActivo(restantes[0].id);
+    } else {
+      await cambiarProyectoActivo(null);
+    }
+    dentroDeProyecto = false;
     ajustesAbiertos = false;
     await cargar();
   });
 
   panel.append(inpNombre, inpDesc, grupoColor, rgbBox, grupoModo, mediosGrid, btnGuardar, filaAcc, btnBorrar);
   cont.appendChild(panel);
+}
+
+function renderAlbumes(filtro = "") {
+  const grid = document.getElementById("grid-albumes");
+  grid.innerHTML = "";
+  const q = normalizarTexto(filtro);
+  const filtrados = todosProyectos.filter((p) => normalizarTexto(p.nombre).includes(q));
+
+  filtrados.forEach((proy) => {
+    const card = document.createElement("article");
+    card.className = "album-card";
+    card.addEventListener("click", async () => {
+      await cambiarProyectoActivo(proy.id);
+      proyectoActual = proy;
+      dentroDeProyecto = true;
+      ajustesAbiertos = false;
+      await cargar();
+    });
+
+    if (proy.banner) {
+      const imgBanner = document.createElement("img");
+      imgBanner.src = proy.banner;
+      imgBanner.alt = proy.nombre;
+      imgBanner.className = "album-portada";
+      card.appendChild(imgBanner);
+    }
+
+    const cuerpo = document.createElement("div");
+    cuerpo.className = "album-cuerpo";
+
+    const cab = document.createElement("div");
+    cab.className = "album-cabecera";
+
+    if (proy.logo) {
+      const av = document.createElement("img");
+      av.src = proy.logo;
+      av.alt = proy.nombre;
+      av.className = "album-avatar";
+      cab.appendChild(av);
+    }
+
+    const titulo = document.createElement("h3");
+    titulo.className = "album-titulo";
+    titulo.textContent = proy.nombre;
+    cab.appendChild(titulo);
+    cuerpo.appendChild(cab);
+
+    if (proy.descripcion) {
+      const desc = document.createElement("p");
+      desc.className = "album-desc";
+      desc.textContent = proy.descripcion;
+      cuerpo.appendChild(desc);
+    }
+
+    card.appendChild(cuerpo);
+    grid.appendChild(card);
+  });
+
+  const crearCard = document.createElement("article");
+  crearCard.className = "album-card album-crear-card";
+  crearCard.innerHTML = '<span class="album-crear-signo">＋</span><span>Nuevo</span>';
+  crearCard.addEventListener("click", () => abrirPanelCrearProyecto(true));
+  grid.appendChild(crearCard);
 }
 
 function crearElementoVisual(prod) {
@@ -571,19 +678,18 @@ document.getElementById("form-editar-prod").addEventListener("submit", async (e)
   cargar();
 });
 
-function render(filtro = "") {
+function renderCatalogo(filtro = "") {
   const box = document.getElementById("catalogo");
-  if (!proyectoActual) {
-    mostrarVacio("Sin proyectos.", true);
-    return;
-  }
   box.innerHTML = "";
   const q = normalizarTexto(filtro);
   const visibles = datos.filter(
     (p) => !p.vendido && p.cantidad > 0 && normalizarTexto(p.nombre).includes(q)
   );
   if (visibles.length === 0) {
-    mostrarVacio("Sin productos.", false);
+    const div = document.createElement("div");
+    div.className = "vacio";
+    div.textContent = "Sin productos.";
+    box.appendChild(div);
     return;
   }
 
@@ -678,43 +784,77 @@ function render(filtro = "") {
   });
 }
 
-async function poblarSelector() {
-  const proyectos = await listarProyectos();
-  const sel = document.getElementById("selector-proyecto");
-  sel.innerHTML = "";
-  if (proyectos.length === 0) {
-    const opt = document.createElement("option");
-    opt.value = "";
-    opt.textContent = "—";
-    sel.appendChild(opt);
-    sel.disabled = true;
+async function cargar() {
+  todosProyectos = await listarProyectos();
+  const guardada = await leerAjuste("proyectoActivoId");
+  proyectoActual = todosProyectos.find((p) => p.id === guardada) || null;
+
+  const barraAlbumes = document.getElementById("barra-albumes");
+  const barraProyecto = document.getElementById("barra-proyecto");
+  const gridAlbumes = document.getElementById("grid-albumes");
+  const vistaProyecto = document.getElementById("vista-proyecto");
+
+  if (!dentroDeProyecto || !proyectoActual) {
+    document.body.dataset.tema = "neutro";
+    limpiarVariablesRgbEnElemento(document.body);
+    const capa = document.getElementById("capa-fondo");
+    if (capa) {
+      capa.style.backgroundImage = "";
+      capa.classList.remove("activa");
+    }
+    barraAlbumes.style.display = "flex";
+    barraProyecto.style.display = "none";
+    gridAlbumes.style.display = "grid";
+    vistaProyecto.style.display = "none";
+    renderAlbumes(document.getElementById("buscar-proy").value);
     return;
   }
-  sel.disabled = false;
-  proyectos.forEach((pr) => {
-    const opt = document.createElement("option");
-    opt.value = pr.id;
-    opt.textContent = pr.nombre;
-    if (proyectoActual && pr.id === proyectoActual.id) opt.selected = true;
-    sel.appendChild(opt);
-  });
-}
 
-async function cargar() {
-  proyectoActual = await obtenerProyectoActivo();
-  await aplicarTemaProyecto(proyectoActual, proyectoActual ? () => {
-    ajustesAbiertos = !ajustesAbiertos;
-    renderPanelAjustesActivo();
-  } : null);
-  await poblarSelector();
+  barraAlbumes.style.display = "none";
+  barraProyecto.style.display = "flex";
+  gridAlbumes.style.display = "none";
+  vistaProyecto.style.display = "block";
+
+  const tema = proyectoActual.tema || "neutro";
+  document.body.dataset.tema = tema;
+  if (tema === "rgb" && proyectoActual.rgb) {
+    aplicarVariablesRgbEnElemento(document.body, proyectoActual.rgb);
+  } else {
+    limpiarVariablesRgbEnElemento(document.body);
+  }
+
+  const capa = document.getElementById("capa-fondo");
+  if (capa) {
+    if (proyectoActual.fondo) {
+      capa.style.backgroundImage = `url("${proyectoActual.fondo}")`;
+      capa.classList.add("activa");
+    } else {
+      capa.style.backgroundImage = "";
+      capa.classList.remove("activa");
+    }
+  }
+
+  renderEncabezadoMarcaActiva(proyectoActual);
+  renderBannerPaginaProyecto(proyectoActual);
   renderPanelAjustesActivo();
-  datos = proyectoActual ? await listarProductos(proyectoActual.id) : [];
-  render(document.getElementById("buscar").value);
+  datos = await listarProductos(proyectoActual.id);
+  renderCatalogo(document.getElementById("buscar").value);
 }
 
 document.getElementById("btn-nuevo-proy").addEventListener("click", () => abrirPanelCrearProyecto(false));
 document.getElementById("btn-cancelar-proy").addEventListener("click", () => {
   document.getElementById("panel-crear-proy").style.display = "none";
+});
+
+document.getElementById("btn-volver-albumes").addEventListener("click", () => {
+  dentroDeProyecto = false;
+  ajustesAbiertos = false;
+  cargar();
+});
+
+document.getElementById("btn-tuerca-activa").addEventListener("click", () => {
+  ajustesAbiertos = !ajustesAbiertos;
+  renderPanelAjustesActivo();
 });
 
 ["proy-nombre", "proy-desc", "proy-tema", "proy-modo-marca"].forEach((id) => {
@@ -783,16 +923,11 @@ document.getElementById("form-proyecto").addEventListener("submit", async (e) =>
   nuevoLogo = "";
   nuevoBanner = "";
   nuevoFondo = "";
+  dentroDeProyecto = true;
   ajustesAbiertos = false;
   await cargar();
 });
 
-document.getElementById("selector-proyecto").addEventListener("change", async (e) => {
-  if (!e.target.value) return;
-  await cambiarProyectoActivo(e.target.value);
-  ajustesAbiertos = false;
-  await cargar();
-});
-
-document.getElementById("buscar").addEventListener("input", (e) => render(e.target.value));
+document.getElementById("buscar-proy").addEventListener("input", (e) => renderAlbumes(e.target.value));
+document.getElementById("buscar").addEventListener("input", (e) => renderCatalogo(e.target.value));
 cargar();

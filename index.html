@@ -9,13 +9,24 @@
 </head>
 <body>
   <div id="capa-fondo" class="capa-fondo"></div>
-  <header class="barra">
+
+  <header class="barra" id="barra-albumes">
     <div class="barra-grupo">
-      <h1 id="titulo-proyecto">Vitrina</h1>
-      <select id="selector-proyecto" aria-label="Proyecto activo"></select>
-      <button type="button" id="btn-nuevo-proy" class="btn-secundario">+ Proyecto</button>
+      <h1 id="titulo-proyecto" data-fijo="1">🛍 Vitrina</h1>
+      <button type="button" id="btn-nuevo-proy" class="btn">＋ Proyecto</button>
     </div>
-    <input type="search" id="buscar" placeholder="🔍 Buscar...">
+    <input type="search" id="buscar-proy" placeholder="🔍 Buscar proyecto...">
+  </header>
+
+  <header class="barra" id="barra-proyecto" style="display:none;">
+    <div class="barra-grupo">
+      <button type="button" id="btn-volver-albumes" class="btn-secundario">← Proyectos</button>
+      <div id="encabezado-marca-activa" class="marca-proyecto"></div>
+    </div>
+    <div class="barra-grupo">
+      <button type="button" id="btn-tuerca-activa" class="btn-tuerca" title="Ajustes">⚙</button>
+      <input type="search" id="buscar" placeholder="🔍 Buscar...">
+    </div>
   </header>
 
   <section id="panel-crear-proy" class="form-box" style="display:none;">
@@ -100,14 +111,19 @@
       </div>
 
       <div class="acciones-fila">
-        <button type="button" id="btn-cancelar-proy" class="btn-secundario">✕ Cancelar</button>
+        <button type="button" id="btn-cancelar-proy" class="btn-secundario">✕</button>
         <button type="submit" class="btn">💾 Guardar</button>
       </div>
     </form>
   </section>
 
-  <section id="banner-proyecto" class="banner-proyecto"></section>
-  <section id="panel-ajustes-activo" class="form-box" style="display:none;"></section>
+  <main id="grid-albumes" class="grid"></main>
+
+  <section id="vista-proyecto" style="display:none;">
+    <section id="banner-proyecto" class="banner-proyecto visible"></section>
+    <section id="panel-ajustes-activo" class="form-box" style="display:none;"></section>
+    <main id="catalogo" class="grid"></main>
+  </section>
 
   <section id="modal-editar" class="modal-fondo" style="display:none;" aria-modal="true">
     <form id="form-editar-prod" class="panel modal-panel">
@@ -136,7 +152,6 @@
     </form>
   </section>
 
-  <main id="catalogo" class="grid"></main>
   <nav class="nav">
     <a href="index.html" class="activo">🛍 Vitrina</a>
     <a href="agregar.html">＋ Foto</a>
