@@ -136,7 +136,7 @@ body {
   min-width: 34px;
   max-width: 34px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 50%;
   display: block;
 }
 
@@ -174,63 +174,59 @@ body {
   box-shadow: 0 10px 20px rgba(15, 23, 42, 0.11);
 }
 
-.album-hero-wrap {
+.album-cuadro-wrap {
   width: 100%;
-  height: 156px;
+  aspect-ratio: 1 / 1;
   background: #e2e8f0;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  padding: 12px;
 }
 
-.album-hero-img {
-  width: 124px;
-  height: 124px;
+.album-cuadro-img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: 22px;
-  border: 2px solid #ffffff;
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  display: block;
 }
 
-.album-hero-vacio {
-  width: 124px;
-  height: 124px;
-  border-radius: 22px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
+.album-cuadro-vacio {
+  width: 100%;
+  height: 100%;
+  background: #e2e8f0;
   color: var(--muted);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 1.3rem;
+  font-size: 1.8rem;
   font-weight: 700;
 }
 
-.album-hero-vacio small {
-  font-size: 0.75rem;
+.album-cuadro-vacio small {
+  font-size: 0.85rem;
 }
 
-.album-cuerpo {
-  padding: 12px 14px 14px;
+.album-repisa {
+  padding: 12px 14px;
+  background: var(--card);
+  border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .album-titulo {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 700;
 }
 
 .album-desc {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 
@@ -238,7 +234,7 @@ body {
   border-style: dashed;
   align-items: center;
   justify-content: center;
-  min-height: 224px;
+  min-height: 240px;
   gap: 6px;
   color: var(--muted);
   font-weight: 700;
@@ -265,44 +261,62 @@ body {
 }
 
 .banner-portada-box {
+  position: relative;
   width: 100%;
-  height: 152px;
+  aspect-ratio: 820 / 312;
+  max-height: 312px;
   background: #e2e8f0;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+}
+
+.banner-portada-box::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.24), transparent);
+  pointer-events: none;
 }
 
 .banner-portada {
   width: 100%;
-  height: 152px;
+  height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 
 .banner-portada-vacia {
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   font-weight: 700;
 }
 
-.banner-pie {
-  padding: 12px 16px;
+.banner-repisa {
+  padding: 0 20px 16px;
+  background: var(--card);
+  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-end;
+  gap: 14px;
 }
 
 .banner-avatar-box {
-  width: 68px;
-  height: 68px;
-  margin-top: -38px;
-  border-radius: 18px;
-  background: #ffffff;
-  border: 3px solid #ffffff;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+  width: 92px;
+  height: 92px;
+  margin-top: -46px;
+  position: relative;
+  z-index: 2;
+  border-radius: 50%;
+  background: #e2e8f0;
+  border: 4px solid #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -319,11 +333,12 @@ body {
 
 .banner-avatar-vacio {
   color: var(--muted);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
 .banner-detalles {
+  padding-top: 10px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -331,7 +346,7 @@ body {
 
 .banner-nombre {
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.12rem;
 }
 
 .banner-desc {
@@ -526,27 +541,28 @@ body {
 
 .minivista-banner {
   width: 100%;
-  height: 64px;
+  aspect-ratio: 820 / 312;
+  max-height: 92px;
   background-size: cover;
   background-position: center;
   background-color: #e2e8f0;
 }
 
 .minivista-cuerpo {
-  padding: 8px 12px 10px;
+  padding: 0 12px 10px;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
 .minivista-avatar-wrap {
-  margin-top: -26px;
+  margin-top: -22px;
 }
 
 .minivista-avatar-wrap img {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 50%;
   object-fit: cover;
   border: 2px solid #ffffff;
   background: #ffffff;
@@ -564,7 +580,7 @@ body {
   width: 24px;
   height: 24px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 50%;
 }
 
 .minivista-desc {

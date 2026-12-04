@@ -327,3 +327,27 @@ function comprimirFoto(archivo, maxLado = 512, calidad = 0.78) {
     reader.readAsDataURL(archivo);
   });
 }
+
+function recortarPerfilCuadrado(archivo, lado = 512, calidad = 0.85) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const minLado = Math.min(img.width, img.height);
+        const sx = Math.round((img.width - minLado) / 2);
+        const sy = Math.round((img.height - minLado) / 2);
+        const outLado = Math.min(lado, minLado);
+        const canvas = document.createElement("canvas");
+        canvas.width = outLado;
+        canvas.height = outLado;
+        canvas.getContext("2d").drawImage(img, sx, sy, minLado, minLado, 0, 0, outLado, outLado);
+        resolve(canvas.toDataURL("image/jpeg", calidad));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(archivo);
+  });
+}

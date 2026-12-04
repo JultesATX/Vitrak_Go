@@ -198,8 +198,8 @@ function renderBannerPaginaProyecto(proy) {
   }
   caja.appendChild(portadaBox);
 
-  const pie = document.createElement("div");
-  pie.className = "banner-pie";
+  const repisa = document.createElement("div");
+  repisa.className = "banner-repisa";
 
   const avBox = document.createElement("div");
   avBox.className = "banner-avatar-box";
@@ -215,7 +215,7 @@ function renderBannerPaginaProyecto(proy) {
     avVacio.textContent = "🖼?";
     avBox.appendChild(avVacio);
   }
-  pie.appendChild(avBox);
+  repisa.appendChild(avBox);
 
   const detalles = document.createElement("div");
   detalles.className = "banner-detalles";
@@ -231,8 +231,8 @@ function renderBannerPaginaProyecto(proy) {
     detalles.appendChild(desc);
   }
 
-  pie.appendChild(detalles);
-  caja.appendChild(pie);
+  repisa.appendChild(detalles);
+  caja.appendChild(repisa);
   wrap.appendChild(caja);
 }
 
@@ -413,8 +413,8 @@ function renderPanelAjustesActivo() {
   };
 
   mediosGrid.append(
-    crearTarjetaMedio("🖼 Perfil", "🖼?", borradorLogo, async (f) => {
-      borradorLogo = await comprimirFoto(f, 360, 0.85);
+    crearTarjetaMedio("🖼 1:1", "🖼?", borradorLogo, async (f) => {
+      borradorLogo = await recortarPerfilCuadrado(f, 512, 0.86);
       if (selModo.value === "solo-nombre") {
         selModo.value = "solo-logo";
         pillsEdit.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 0));
@@ -426,7 +426,7 @@ function renderPanelAjustesActivo() {
       pillsEdit.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 2));
     }),
     crearTarjetaMedio("🏞 Banner", "🏞?", borradorBanner, async (f) => {
-      borradorBanner = await comprimirFoto(f, 960, 0.76);
+      borradorBanner = await comprimirFoto(f, 1024, 0.78);
       return borradorBanner;
     }, () => {
       borradorBanner = "";
@@ -614,38 +614,38 @@ function renderAlbumes(filtro = "") {
       await cargar();
     });
 
-    const heroWrap = document.createElement("div");
-    heroWrap.className = "album-hero-wrap";
+    const cuadroWrap = document.createElement("div");
+    cuadroWrap.className = "album-cuadro-wrap";
     if (proy.logo) {
-      const heroImg = document.createElement("img");
-      heroImg.src = proy.logo;
-      heroImg.alt = proy.nombre;
-      heroImg.className = "album-hero-img";
-      heroWrap.appendChild(heroImg);
+      const img = document.createElement("img");
+      img.src = proy.logo;
+      img.alt = proy.nombre;
+      img.className = "album-cuadro-img";
+      cuadroWrap.appendChild(img);
     } else {
-      const heroVacio = document.createElement("div");
-      heroVacio.className = "album-hero-vacio";
-      heroVacio.innerHTML = "<span>🖼</span><small>?</small>";
-      heroWrap.appendChild(heroVacio);
+      const vacio = document.createElement("div");
+      vacio.className = "album-cuadro-vacio";
+      vacio.innerHTML = "<span>🖼</span><small>?</small>";
+      cuadroWrap.appendChild(vacio);
     }
-    card.appendChild(heroWrap);
+    card.appendChild(cuadroWrap);
 
-    const cuerpo = document.createElement("div");
-    cuerpo.className = "album-cuerpo";
+    const repisa = document.createElement("div");
+    repisa.className = "album-repisa";
 
     const titulo = document.createElement("h3");
     titulo.className = "album-titulo";
     titulo.textContent = proy.nombre;
-    cuerpo.appendChild(titulo);
+    repisa.appendChild(titulo);
 
     if (proy.descripcion) {
       const desc = document.createElement("p");
       desc.className = "album-desc";
       desc.textContent = proy.descripcion;
-      cuerpo.appendChild(desc);
+      repisa.appendChild(desc);
     }
 
-    card.appendChild(cuerpo);
+    card.appendChild(repisa);
     grid.appendChild(card);
   });
 
@@ -903,7 +903,7 @@ document.getElementById("proy-color-picker").addEventListener("input", () => sin
 document.getElementById("proy-logo").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  nuevoLogo = await comprimirFoto(f, 360, 0.85);
+  nuevoLogo = await recortarPerfilCuadrado(f, 512, 0.86);
   actualizarVistaPreviaCrear();
 });
 document.getElementById("quitar-logo").addEventListener("click", () => {
@@ -915,7 +915,7 @@ document.getElementById("quitar-logo").addEventListener("click", () => {
 document.getElementById("proy-banner").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  nuevoBanner = await comprimirFoto(f, 960, 0.76);
+  nuevoBanner = await comprimirFoto(f, 1024, 0.78);
   actualizarVistaPreviaCrear();
 });
 document.getElementById("quitar-banner").addEventListener("click", () => {
