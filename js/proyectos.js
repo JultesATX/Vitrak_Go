@@ -1,5 +1,6 @@
 let nuevoFondo = "";
 let nuevoLogo = "";
+let nuevoBanner = "";
 let actual = null;
 let proyectoAbiertoId = null;
 
@@ -22,21 +23,67 @@ function renderMarcaEnContenedor(contenedor, proy) {
   }
 }
 
+function obtenerRgbCrear() {
+  return {
+    r: clampRgb(document.getElementById("proy-r").value),
+    g: clampRgb(document.getElementById("proy-g").value),
+    b: clampRgb(document.getElementById("proy-b").value)
+  };
+}
+
+function sincronizarRgbCrear(origen) {
+  const picker = document.getElementById("proy-color-picker");
+  const inpR = document.getElementById("proy-r");
+  const inpG = document.getElementById("proy-g");
+  const inpB = document.getElementById("proy-b");
+  if (origen === "picker") {
+    const rgb = hexToRgb(picker.value);
+    inpR.value = rgb.r;
+    inpG.value = rgb.g;
+    inpB.value = rgb.b;
+  } else {
+    const r = clampRgb(inpR.value);
+    const g = clampRgb(inpG.value);
+    const b = clampRgb(inpB.value);
+    inpR.value = r;
+    inpG.value = g;
+    inpB.value = b;
+    picker.value = rgbToHex(r, g, b);
+  }
+  actualizarVistaPreviaCrear();
+}
+
 function actualizarVistaPreviaCrear() {
   const caja = document.getElementById("preview-crear");
   const nombre = document.getElementById("proy-nombre").value.trim() || "Nuevo proyecto";
-  const desc = document.getElementById("proy-desc").value.trim() || "Descripcion del proyecto";
+  const desc = document.getElementById("proy-desc").value.trim() || "Descripcion o detalles del proyecto";
   const tema = document.getElementById("proy-tema").value;
   const modoMarca = document.getElementById("proy-modo-marca").value;
+  const rgb = obtenerRgbCrear();
 
+  document.getElementById("box-rgb-crear").style.display = tema === "rgb" ? "flex" : "none";
   caja.dataset.tema = tema;
-  let fondoDiv = caja.querySelector(".minivista-fondo");
-  if (!fondoDiv) {
-    fondoDiv = document.createElement("div");
-    fondoDiv.className = "minivista-fondo";
-    caja.prepend(fondoDiv);
+  if (tema === "rgb") {
+    aplicarVariablesRgbEnElemento(caja, rgb);
+  } else {
+    limpiarVariablesRgbEnElemento(caja);
   }
-  fondoDiv.style.backgroundImage = nuevoFondo ? `url("${nuevoFondo}")` : "";
+
+  const bannerEl = caja.querySelector(".minivista-banner");
+  if (nuevoBanner) {
+    bannerEl.style.backgroundImage = `url("${nuevoBanner}")`;
+  } else {
+    bannerEl.style.backgroundImage = "";
+  }
+
+  const avatarWrap = caja.querySelector(".minivista-avatar-wrap");
+  avatarWrap.innerHTML = "";
+  if (nuevoLogo) {
+    const av = document.createElement("img");
+    av.src = nuevoLogo;
+    av.alt = nombre;
+    avatarWrap.appendChild(av);
+  }
 
   const marcaEl = caja.querySelector(".minivista-marca");
   renderMarcaEnContenedor(marcaEl, { nombre, logo: nuevoLogo, modoMarca });
@@ -52,28 +99,40 @@ function crearMiniVistaEdicion(proy) {
   etq.textContent = "Vista previa";
 
   const caja = document.createElement("div");
-  caja.className = "minivista-caja";
+  caja.className = "minivista-perfil";
   caja.dataset.tema = proy.tema || "neutro";
-
-  if (proy.fondo) {
-    const fondoDiv = document.createElement("div");
-    fondoDiv.className = "minivista-fondo";
-    fondoDiv.style.backgroundImage = `url("${proy.fondo}")`;
-    caja.appendChild(fondoDiv);
+  if ((proy.tema || "neutro") === "rgb" && proy.rgb) {
+    aplicarVariablesRgbEnElemento(caja, proy.rgb);
   }
 
-  const barra = document.createElement("div");
-  barra.className = "minivista-barra";
+  const bannerEl = document.createElement("div");
+  bannerEl.className = "minivista-banner";
+  if (proy.banner) {
+    bannerEl.style.backgroundImage = `url("${proy.banner}")`;
+  }
+
+  const cuerpo = document.createElement("div");
+  cuerpo.className = "minivista-cuerpo";
+
+  const avatarWrap = document.createElement("div");
+  avatarWrap.className = "minivista-avatar-wrap";
+  if (proy.logo) {
+    const av = document.createElement("img");
+    av.src = proy.logo;
+    av.alt = proy.nombre || "Logo";
+    avatarWrap.appendChild(av);
+  }
+
   const marca = document.createElement("div");
   marca.className = "minivista-marca";
   renderMarcaEnContenedor(marca, proy);
-  barra.appendChild(marca);
 
   const desc = document.createElement("p");
   desc.className = "minivista-desc";
   desc.textContent = proy.descripcion || "Sin descripcion";
 
-  caja.append(barra, desc);
+  cuerpo.append(avatarWrap, marca, desc);
+  caja.append(bannerEl, cuerpo);
   wrap.append(etq, caja);
   return wrap;
 }
@@ -94,6 +153,11 @@ document.getElementById("btn-cancelar-crear").addEventListener("click", () => {
   document.getElementById(id).addEventListener("change", actualizarVistaPreviaCrear);
 });
 
+document.getElementById("proy-color-picker").addEventListener("input", () => sincronizarRgbCrear("picker"));
+["proy-r", "proy-g", "proy-b"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", () => sincronizarRgbCrear("rgb"));
+});
+
 document.getElementById("proy-logo").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -106,6 +170,21 @@ document.getElementById("quitar-logo").addEventListener("click", () => {
   nuevoLogo = "";
   document.getElementById("proy-logo").value = "";
   document.getElementById("quitar-logo").style.display = "none";
+  actualizarVistaPreviaCrear();
+});
+
+document.getElementById("proy-banner").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  nuevoBanner = await comprimirFoto(file, 960, 0.76);
+  document.getElementById("quitar-banner").style.display = "block";
+  actualizarVistaPreviaCrear();
+});
+
+document.getElementById("quitar-banner").addEventListener("click", () => {
+  nuevoBanner = "";
+  document.getElementById("proy-banner").value = "";
+  document.getElementById("quitar-banner").style.display = "none";
   actualizarVistaPreviaCrear();
 });
 
@@ -129,14 +208,17 @@ document.getElementById("form-proyecto").addEventListener("submit", async (e) =>
   const nombre = document.getElementById("proy-nombre").value.trim();
   const descripcion = document.getElementById("proy-desc").value.trim();
   const tema = document.getElementById("proy-tema").value;
+  const rgb = obtenerRgbCrear();
   const modoMarca = document.getElementById("proy-modo-marca").value;
   if (!nombre) return;
   const nuevoId = await guardarProyecto({
     nombre,
     descripcion,
     tema,
+    rgb,
     logo: nuevoLogo,
     modoMarca,
+    banner: nuevoBanner,
     fondo: nuevoFondo
   });
   await cambiarProyectoActivo(nuevoId);
@@ -147,6 +229,10 @@ function crearPanelAjustes(proy) {
   const panel = document.createElement("div");
   panel.className = "panel-ajustes-proy";
 
+  let borradorLogo = proy.logo || "";
+  let borradorBanner = proy.banner || "";
+  let borradorFondo = proy.fondo || "";
+
   const lblNombre = document.createElement("label");
   lblNombre.textContent = "Nombre";
   const inpNombre = document.createElement("input");
@@ -155,7 +241,7 @@ function crearPanelAjustes(proy) {
   lblNombre.appendChild(inpNombre);
 
   const lblDesc = document.createElement("label");
-  lblDesc.textContent = "Descripcion corta";
+  lblDesc.textContent = "Descripcion o detalles";
   const inpDesc = document.createElement("input");
   inpDesc.type = "text";
   inpDesc.value = proy.descripcion || "";
@@ -164,7 +250,14 @@ function crearPanelAjustes(proy) {
   const lblTema = document.createElement("label");
   lblTema.textContent = "Color";
   const selTema = document.createElement("select");
-  [["neutro", "Neutro"], ["rosa", "Rosa"], ["azul", "Azul"], ["esmeralda", "Esmeralda"], ["ambar", "Ambar"]].forEach(([val, txt]) => {
+  [
+    ["neutro", "Neutro"],
+    ["rosa", "Rosa"],
+    ["azul", "Azul"],
+    ["esmeralda", "Esmeralda"],
+    ["ambar", "Ambar"],
+    ["rgb", "Personalizado (RGB)"]
+  ].forEach(([val, txt]) => {
     const opt = document.createElement("option");
     opt.value = val;
     opt.textContent = txt;
@@ -173,10 +266,43 @@ function crearPanelAjustes(proy) {
   });
   lblTema.appendChild(selTema);
 
+  const rgbInicial = proy.rgb || { r: 219, g: 39, b: 119 };
+  const rgbBox = document.createElement("div");
+  rgbBox.className = "rgb-box";
+  rgbBox.style.display = (proy.tema || "neutro") === "rgb" ? "flex" : "none";
+
+  const lblPicker = document.createElement("label");
+  lblPicker.textContent = "Selector de color RGB";
+  const picker = document.createElement("input");
+  picker.type = "color";
+  picker.value = rgbToHex(rgbInicial.r, rgbInicial.g, rgbInicial.b);
+  lblPicker.appendChild(picker);
+
+  const rgbInputs = document.createElement("div");
+  rgbInputs.className = "rgb-inputs";
+
+  const crearCanal = (etiqueta, valor) => {
+    const l = document.createElement("label");
+    l.textContent = etiqueta;
+    const inp = document.createElement("input");
+    inp.type = "number";
+    inp.min = "0";
+    inp.max = "255";
+    inp.value = clampRgb(valor);
+    l.appendChild(inp);
+    return { l, inp };
+  };
+
+  const cR = crearCanal("R", rgbInicial.r);
+  const cG = crearCanal("G", rgbInicial.g);
+  const cB = crearCanal("B", rgbInicial.b);
+  rgbInputs.append(cR.l, cG.l, cB.l);
+  rgbBox.append(lblPicker, rgbInputs);
+
   const lblModo = document.createElement("label");
   lblModo.textContent = "Mostrar en encabezado";
   const selModo = document.createElement("select");
-  [["solo-logo", "Solo logo"], ["logo-y-nombre", "Logo y nombre"], ["solo-nombre", "Solo nombre"]].forEach(([val, txt]) => {
+  [["solo-logo", "Solo logo / perfil"], ["logo-y-nombre", "Logo y nombre"], ["solo-nombre", "Solo nombre"]].forEach(([val, txt]) => {
     const opt = document.createElement("option");
     opt.value = val;
     opt.textContent = txt;
@@ -189,7 +315,7 @@ function crearPanelAjustes(proy) {
   const lblLogo = document.createElement("label");
   lblLogo.className = "btn-foto";
   const spanLogo = document.createElement("span");
-  spanLogo.textContent = "Cambiar o poner logo";
+  spanLogo.textContent = "Cambiar o poner logo / perfil";
   const inpLogo = document.createElement("input");
   inpLogo.type = "file";
   inpLogo.accept = "image/*";
@@ -198,12 +324,26 @@ function crearPanelAjustes(proy) {
   const btnQuitarLogo = document.createElement("button");
   btnQuitarLogo.type = "button";
   btnQuitarLogo.className = "btn-secundario";
-  btnQuitarLogo.textContent = "Quitar logo";
+  btnQuitarLogo.textContent = "Quitar logo / perfil";
+
+  const lblBanner = document.createElement("label");
+  lblBanner.className = "btn-foto";
+  const spanBanner = document.createElement("span");
+  spanBanner.textContent = "Cambiar o poner banner / portada";
+  const inpBanner = document.createElement("input");
+  inpBanner.type = "file";
+  inpBanner.accept = "image/*";
+  lblBanner.append(spanBanner, inpBanner);
+
+  const btnQuitarBanner = document.createElement("button");
+  btnQuitarBanner.type = "button";
+  btnQuitarBanner.className = "btn-secundario";
+  btnQuitarBanner.textContent = "Quitar banner";
 
   const lblFondo = document.createElement("label");
   lblFondo.className = "btn-foto";
   const spanFondo = document.createElement("span");
-  spanFondo.textContent = "Cambiar o poner fondo";
+  spanFondo.textContent = "Cambiar o poner fondo de pantalla";
   const inpFondo = document.createElement("input");
   inpFondo.type = "file";
   inpFondo.accept = "image/*";
@@ -214,49 +354,125 @@ function crearPanelAjustes(proy) {
   btnQuitarFondo.className = "btn-secundario";
   btnQuitarFondo.textContent = "Quitar fondo";
 
-  const mini = crearMiniVistaEdicion(proy);
+  let mini = crearMiniVistaEdicion({
+    ...proy,
+    rgb: rgbInicial,
+    logo: borradorLogo,
+    banner: borradorBanner,
+    fondo: borradorFondo
+  });
 
-  const guardarEstado = async (nuevoEstado) => {
-    actual = {
-      ...nuevoEstado,
-      nombre: inpNombre.value.trim() || nuevoEstado.nombre,
+  const refrescarMini = () => {
+    const estadoTemp = {
+      ...proy,
+      nombre: inpNombre.value.trim() || proy.nombre,
       descripcion: inpDesc.value.trim(),
       tema: selTema.value,
-      modoMarca: selModo.value
+      rgb: { r: clampRgb(cR.inp.value), g: clampRgb(cG.inp.value), b: clampRgb(cB.inp.value) },
+      modoMarca: selModo.value,
+      logo: borradorLogo,
+      banner: borradorBanner,
+      fondo: borradorFondo
     };
-    await guardarProyecto(actual);
-    if (actual && actual.id === proyectoAbiertoId) {
-      await cambiarProyectoActivo(actual.id);
-      await aplicarTemaProyecto(actual);
-    }
-    await renderListaProyectos();
+    const nuevaMini = crearMiniVistaEdicion(estadoTemp);
+    mini.replaceWith(nuevaMini);
+    mini = nuevaMini;
   };
 
-  [inpNombre, inpDesc, selTema, selModo].forEach((el) => {
-    el.addEventListener("change", () => guardarEstado(proy));
+  selTema.addEventListener("change", () => {
+    rgbBox.style.display = selTema.value === "rgb" ? "flex" : "none";
+    refrescarMini();
   });
+
+  picker.addEventListener("input", () => {
+    const rgb = hexToRgb(picker.value);
+    cR.inp.value = rgb.r;
+    cG.inp.value = rgb.g;
+    cB.inp.value = rgb.b;
+    refrescarMini();
+  });
+
+  [cR.inp, cG.inp, cB.inp].forEach((inp) => {
+    inp.addEventListener("input", () => {
+      const r = clampRgb(cR.inp.value);
+      const g = clampRgb(cG.inp.value);
+      const b = clampRgb(cB.inp.value);
+      cR.inp.value = r;
+      cG.inp.value = g;
+      cB.inp.value = b;
+      picker.value = rgbToHex(r, g, b);
+      refrescarMini();
+    });
+  });
+
+  [inpNombre, inpDesc, selModo].forEach((el) => el.addEventListener("input", refrescarMini));
+  selModo.addEventListener("change", refrescarMini);
 
   inpLogo.addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const logo = await comprimirFoto(file, 360, 0.85);
-    const modoMarca = selModo.value === "solo-nombre" ? "solo-logo" : selModo.value;
-    await guardarEstado({ ...proy, logo, modoMarca });
+    borradorLogo = await comprimirFoto(file, 360, 0.85);
+    if (selModo.value === "solo-nombre") selModo.value = "solo-logo";
+    refrescarMini();
   });
 
-  btnQuitarLogo.addEventListener("click", async () => {
-    await guardarEstado({ ...proy, logo: "", modoMarca: "solo-nombre" });
+  btnQuitarLogo.addEventListener("click", () => {
+    borradorLogo = "";
+    inpLogo.value = "";
+    selModo.value = "solo-nombre";
+    refrescarMini();
+  });
+
+  inpBanner.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    borradorBanner = await comprimirFoto(file, 960, 0.76);
+    refrescarMini();
+  });
+
+  btnQuitarBanner.addEventListener("click", () => {
+    borradorBanner = "";
+    inpBanner.value = "";
+    refrescarMini();
   });
 
   inpFondo.addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const fondo = await comprimirFoto(file, 900, 0.72);
-    await guardarEstado({ ...proy, fondo });
+    borradorFondo = await comprimirFoto(file, 900, 0.72);
+    refrescarMini();
   });
 
-  btnQuitarFondo.addEventListener("click", async () => {
-    await guardarEstado({ ...proy, fondo: "" });
+  btnQuitarFondo.addEventListener("click", () => {
+    borradorFondo = "";
+    inpFondo.value = "";
+    refrescarMini();
+  });
+
+  const btnGuardar = document.createElement("button");
+  btnGuardar.type = "button";
+  btnGuardar.className = "btn";
+  btnGuardar.textContent = "Guardar cambios";
+  btnGuardar.addEventListener("click", async () => {
+    const actualizado = {
+      ...proy,
+      nombre: inpNombre.value.trim() || proy.nombre,
+      descripcion: inpDesc.value.trim(),
+      tema: selTema.value,
+      rgb: { r: clampRgb(cR.inp.value), g: clampRgb(cG.inp.value), b: clampRgb(cB.inp.value) },
+      modoMarca: selModo.value,
+      logo: borradorLogo,
+      banner: borradorBanner,
+      fondo: borradorFondo
+    };
+    await guardarProyecto(actualizado);
+    actual = await obtenerProyectoActivo();
+    if (actual && actual.id === actualizado.id) {
+      actual = actualizado;
+      await aplicarTemaProyecto(actual);
+    }
+    document.getElementById("estado-proy").textContent = `Cambios guardados en "${actualizado.nombre}".`;
+    await renderListaProyectos();
   });
 
   const filaAcc = document.createElement("div");
@@ -271,8 +487,10 @@ function crearPanelAjustes(proy) {
       nombre: `${proy.nombre} (Copia)`,
       descripcion: proy.descripcion || "",
       tema: proy.tema || "neutro",
+      rgb: proy.rgb || { r: 219, g: 39, b: 119 },
       logo: proy.logo || "",
       modoMarca: proy.modoMarca || (proy.logo ? "solo-logo" : "solo-nombre"),
+      banner: proy.banner || "",
       fondo: proy.fondo || ""
     });
     const prods = await listarProductos(proy.id);
@@ -324,7 +542,23 @@ function crearPanelAjustes(proy) {
     await renderListaProyectos();
   });
 
-  panel.append(lblNombre, lblDesc, lblTema, lblModo, lblLogo, btnQuitarLogo, lblFondo, btnQuitarFondo, mini, filaAcc, btnBorrar);
+  panel.append(
+    lblNombre,
+    lblDesc,
+    lblTema,
+    rgbBox,
+    lblModo,
+    lblLogo,
+    btnQuitarLogo,
+    lblBanner,
+    btnQuitarBanner,
+    lblFondo,
+    btnQuitarFondo,
+    mini,
+    btnGuardar,
+    filaAcc,
+    btnBorrar
+  );
   return panel;
 }
 
@@ -345,8 +579,30 @@ async function renderListaProyectos() {
     const bloque = document.createElement("article");
     bloque.className = "bloque-proy";
 
+    if (proy.banner) {
+      const portada = document.createElement("img");
+      portada.src = proy.banner;
+      portada.alt = `Portada de ${proy.nombre}`;
+      portada.className = "bloque-proy-portada";
+      bloque.appendChild(portada);
+    }
+
+    const cuerpo = document.createElement("div");
+    cuerpo.className = "bloque-proy-cuerpo";
+
     const cabecera = document.createElement("div");
     cabecera.className = "bloque-proy-cabecera";
+
+    const identidad = document.createElement("div");
+    identidad.className = "bloque-proy-identidad";
+
+    if (proy.logo) {
+      const avatar = document.createElement("img");
+      avatar.src = proy.logo;
+      avatar.alt = proy.nombre;
+      avatar.className = "bloque-proy-avatar";
+      identidad.appendChild(avatar);
+    }
 
     const info = document.createElement("div");
     info.className = "bloque-proy-info";
@@ -354,7 +610,6 @@ async function renderListaProyectos() {
     const titulo = document.createElement("div");
     titulo.className = "bloque-proy-titulo minivista-marca";
     renderMarcaEnContenedor(titulo, proy);
-
     info.appendChild(titulo);
 
     if (proy.descripcion) {
@@ -364,14 +619,17 @@ async function renderListaProyectos() {
       info.appendChild(desc);
     }
 
+    identidad.appendChild(info);
+
     const controles = document.createElement("div");
     controles.className = "bloque-proy-controles";
 
-    const btnEntrar = document.createElement("button");
-    btnEntrar.type = "button";
-    btnEntrar.className = "btn";
-    btnEntrar.textContent = "Entrar";
-    btnEntrar.addEventListener("click", async () => {
+    const esActivo = actual && actual.id === proy.id;
+    const btnUsar = document.createElement("button");
+    btnUsar.type = "button";
+    btnUsar.className = esActivo ? "btn-secundario" : "btn";
+    btnUsar.textContent = esActivo ? "Activo" : "Usar proyecto";
+    btnUsar.addEventListener("click", async () => {
       await cambiarProyectoActivo(proy.id);
       location.href = "index.html";
     });
@@ -379,21 +637,22 @@ async function renderListaProyectos() {
     const btnTuerca = document.createElement("button");
     btnTuerca.type = "button";
     btnTuerca.className = "btn-tuerca";
-    btnTuerca.setAttribute("aria-label", `Ajustar ${proy.nombre}`);
+    btnTuerca.setAttribute("aria-label", `Ajustes de ${proy.nombre}`);
     btnTuerca.textContent = "⚙";
     btnTuerca.addEventListener("click", () => {
       proyectoAbiertoId = proyectoAbiertoId === proy.id ? null : proy.id;
       renderListaProyectos();
     });
 
-    controles.append(btnEntrar, btnTuerca);
-    cabecera.append(info, controles);
-    bloque.appendChild(cabecera);
+    controles.append(btnUsar, btnTuerca);
+    cabecera.append(identidad, controles);
+    cuerpo.appendChild(cabecera);
 
     if (proyectoAbiertoId === proy.id) {
-      bloque.appendChild(crearPanelAjustes(proy));
+      cuerpo.appendChild(crearPanelAjustes(proy));
     }
 
+    bloque.appendChild(cuerpo);
     box.appendChild(bloque);
   });
 }

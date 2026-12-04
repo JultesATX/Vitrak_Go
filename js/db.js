@@ -4,6 +4,59 @@ const STORE_PRODUCTOS = "productos";
 const STORE_PROYECTOS = "proyectos";
 const STORE_AJUSTES = "ajustes";
 
+function clampRgb(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(255, Math.round(num)));
+}
+
+function rgbToHex(r, g, b) {
+  const toHex = (v) => clampRgb(v).toString(16).padStart(2, "0");
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function hexToRgb(hex) {
+  const limpio = String(hex || "").replace("#", "");
+  if (limpio.length !== 6) return { r: 219, g: 39, b: 119 };
+  return {
+    r: clampRgb(parseInt(limpio.slice(0, 2), 16)),
+    g: clampRgb(parseInt(limpio.slice(2, 4), 16)),
+    b: clampRgb(parseInt(limpio.slice(4, 6), 16))
+  };
+}
+
+function mezclarConBlanco(r, g, b, pesoBlanco) {
+  const p = Math.max(0, Math.min(1, pesoBlanco));
+  return `rgb(${Math.round(r + (255 - r) * p)}, ${Math.round(g + (255 - g) * p)}, ${Math.round(b + (255 - b) * p)})`;
+}
+
+function oscurecerRgb(r, g, b, factor) {
+  const f = Math.max(0, Math.min(1, factor));
+  return `rgb(${Math.round(r * f)}, ${Math.round(g * f)}, ${Math.round(b * f)})`;
+}
+
+function aplicarVariablesRgbEnElemento(el, rgbObj) {
+  const r = clampRgb(rgbObj && rgbObj.r);
+  const g = clampRgb(rgbObj && rgbObj.g);
+  const b = clampRgb(rgbObj && rgbObj.b);
+  el.style.setProperty("--bg", mezclarConBlanco(r, g, b, 0.93));
+  el.style.setProperty("--card", "rgba(255, 255, 255, 0.96)");
+  el.style.setProperty("--txt", "#0f172a");
+  el.style.setProperty("--muted", "#475569");
+  el.style.setProperty("--accent", `rgb(${r}, ${g}, ${b})`);
+  el.style.setProperty("--accent-grad", `linear-gradient(180deg, ${mezclarConBlanco(r, g, b, 0.25)} 0%, rgb(${r}, ${g}, ${b}) 100%)`);
+  el.style.setProperty("--accent-border", oscurecerRgb(r, g, b, 0.78));
+  el.style.setProperty("--chip-bg", mezclarConBlanco(r, g, b, 0.82));
+  el.style.setProperty("--chip-txt", oscurecerRgb(r, g, b, 0.45));
+  el.style.setProperty("--line", mezclarConBlanco(r, g, b, 0.68));
+  el.style.setProperty("--nav-active", `rgb(${r}, ${g}, ${b})`);
+}
+
+function limpiarVariablesRgbEnElemento(el) {
+  ["--bg", "--card", "--txt", "--muted", "--accent", "--accent-grad", "--accent-border", "--chip-bg", "--chip-txt", "--line", "--nav-active"]
+    .forEach((prop) => el.style.removeProperty(prop));
+}
+
 function normalizarTexto(texto) {
   return String(texto || "")
     .normalize("NFD")
@@ -144,8 +197,68 @@ async function cambiarProyectoActivo(id) {
   await escribirAjuste("proyectoActivoId", id === null ? null : Number(id));
 }
 
+function renderizarBannerPerfil(proy) {
+  let bannerWrap = document.getElementById("banner-proyecto");
+  if (!bannerWrap) {
+    const header = document.querySelector("header.barra");
+    if (!header) return;
+    bannerWrap = document.createElement("section");
+    bannerWrap.id = "banner-proyecto";
+    bannerWrap.className = "banner-proyecto";
+    bannerWrap.innerHTML = `
+      <div class="banner-proyecto-caja">
+        <img class="banner-portada" alt="Portada del proyecto" style="display:none;">
+        <div class="banner-pie">
+          <img class="banner-avatar" alt="Logo del proyecto" style="display:none;">
+          <div class="banner-detalles">
+            <strong class="banner-nombre"></strong>
+            <p class="banner-desc"></p>
+          </div>
+        </div>
+      </div>
+    `;
+    header.insertAdjacentElement("afterend", bannerWrap);
+  }
+
+  if (!proy || (!proy.banner && !proy.descripcion && !proy.logo)) {
+    bannerWrap.classList.remove("visible");
+    return;
+  }
+
+  const portada = bannerWrap.querySelector(".banner-portada");
+  const avatar = bannerWrap.querySelector(".banner-avatar");
+  const nombreEl = bannerWrap.querySelector(".banner-nombre");
+  const descEl = bannerWrap.querySelector(".banner-desc");
+
+  if (proy.banner) {
+    portada.src = proy.banner;
+    portada.style.display = "block";
+  } else {
+    portada.style.display = "none";
+  }
+
+  if (proy.logo) {
+    avatar.src = proy.logo;
+    avatar.style.display = "block";
+  } else {
+    avatar.style.display = "none";
+  }
+
+  nombreEl.textContent = proy.nombre || "";
+  descEl.textContent = proy.descripcion || "";
+  descEl.style.display = proy.descripcion ? "block" : "none";
+  bannerWrap.classList.add("visible");
+}
+
 async function aplicarTemaProyecto(proy) {
-  document.body.dataset.tema = proy && proy.tema ? proy.tema : "neutro";
+  const tema = proy && proy.tema ? proy.tema : "neutro";
+  document.body.dataset.tema = tema;
+  if (tema === "rgb" && proy && proy.rgb) {
+    aplicarVariablesRgbEnElemento(document.body, proy.rgb);
+  } else {
+    limpiarVariablesRgbEnElemento(document.body);
+  }
+
   const titulos = document.querySelectorAll("#titulo-proyecto");
   titulos.forEach((el) => {
     if (el.dataset.fijo === "1") {
@@ -179,6 +292,8 @@ async function aplicarTemaProyecto(proy) {
       el.textContent = proy.nombre;
     }
   });
+
+  renderizarBannerPerfil(proy);
 
   const capa = document.getElementById("capa-fondo");
   if (capa) {
