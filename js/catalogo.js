@@ -714,13 +714,13 @@ document.getElementById("btn-agregar-prod-vista").addEventListener("click", () =
   if (!proyectoActual) return;
   agregarProdAbierto = !agregarProdAbierto;
   if (agregarProdAbierto) ajustesAbiertos = false;
-  syncronizarPanelesProyecto();
+  sincronizarPanelesProyecto();
 });
 
 document.getElementById("btn-cancelar-nuevo-prod").addEventListener("click", () => {
   agregarProdAbierto = false;
   resetearFormNuevoProducto();
-  syncronizarPanelesProyecto();
+  sincronizarPanelesProyecto();
 });
 
 document.getElementById("form-agregar-prod-vista").addEventListener("submit", async (e) => {
@@ -949,6 +949,7 @@ async function cargar() {
   const barraProyecto = document.getElementById("barra-proyecto");
   const gridAlbumes = document.getElementById("grid-albumes");
   const vistaProyecto = document.getElementById("vista-proyecto");
+  const navPrincipal = document.getElementById("nav-principal");
 
   if (!dentroDeProyecto || !proyectoActual) {
     aplicarEstiloProyectoEnDocumento(null);
@@ -956,6 +957,7 @@ async function cargar() {
     barraProyecto.style.display = "none";
     gridAlbumes.style.display = "grid";
     vistaProyecto.style.display = "none";
+    if (navPrincipal) navPrincipal.style.display = "flex";
     renderAlbumes(document.getElementById("buscar-proy").value);
     return;
   }
@@ -964,11 +966,12 @@ async function cargar() {
   barraProyecto.style.display = "flex";
   gridAlbumes.style.display = "none";
   vistaProyecto.style.display = "block";
+  if (navPrincipal) navPrincipal.style.display = "none";
 
   aplicarEstiloProyectoEnDocumento(proyectoActual);
   renderEncabezadoMarcaActiva(proyectoActual);
   renderBannerPaginaProyecto(proyectoActual);
-  syncronizarPanelesProyecto();
+  sincronizarPanelesProyecto();
   datos = await listarProductos(proyectoActual.id);
   renderCatalogo(document.getElementById("buscar").value);
 }
@@ -988,7 +991,7 @@ document.getElementById("btn-volver-albumes").addEventListener("click", () => {
 document.getElementById("btn-tuerca-activa").addEventListener("click", () => {
   ajustesAbiertos = !ajustesAbiertos;
   if (ajustesAbiertos) agregarProdAbierto = false;
-  syncronizarPanelesProyecto();
+  sincronizarPanelesProyecto();
 });
 
 ["proy-nombre", "proy-desc", "proy-tema", "proy-modo-marca", "proy-tipo-fondo"].forEach((id) => {
