@@ -7,6 +7,77 @@ let nuevoBanner = "";
 let nuevoFondo = "";
 let ajustesAbiertos = false;
 
+const TEMAS_VISUALES = [
+  ["neutro", "#334155", ""],
+  ["rosa", "#db2777", ""],
+  ["azul", "#2563eb", ""],
+  ["esmeralda", "#059669", ""],
+  ["ambar", "#d97706", ""],
+  ["rgb", "linear-gradient(135deg,#ef4444,#22c55e,#3b82f6)", "RGB"]
+];
+
+const MODOS_VISUALES = [
+  ["solo-logo", "🖼 Logo"],
+  ["logo-y-nombre", "🖼 + Aa"],
+  ["solo-nombre", "Aa Nombre"]
+];
+
+function actualizarThumb(boxId, src) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  box.innerHTML = "";
+  if (src) {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "";
+    box.appendChild(img);
+  } else {
+    const span = document.createElement("span");
+    span.className = "medio-vacio";
+    span.textContent = "—";
+    box.appendChild(span);
+  }
+}
+
+function montarSwatches(contId, selectEl, onCambio) {
+  const cont = document.getElementById(contId);
+  cont.innerHTML = "";
+  TEMAS_VISUALES.forEach(([val, bg, etq]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "swatch-btn";
+    btn.style.background = bg;
+    btn.textContent = etq;
+    if (selectEl.value === val) btn.classList.add("activa");
+    btn.addEventListener("click", () => {
+      selectEl.value = val;
+      cont.querySelectorAll(".swatch-btn").forEach((b) => b.classList.remove("activa"));
+      btn.classList.add("activa");
+      onCambio();
+    });
+    cont.appendChild(btn);
+  });
+}
+
+function montarPillsModo(contId, selectEl, onCambio) {
+  const cont = document.getElementById(contId);
+  cont.innerHTML = "";
+  MODOS_VISUALES.forEach(([val, etq]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pill-btn";
+    btn.textContent = etq;
+    if (selectEl.value === val) btn.classList.add("activa");
+    btn.addEventListener("click", () => {
+      selectEl.value = val;
+      cont.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("activa"));
+      btn.classList.add("activa");
+      onCambio();
+    });
+    cont.appendChild(btn);
+  });
+}
+
 function mostrarVacio(mensaje, mostrarCrear) {
   const box = document.getElementById("catalogo");
   box.innerHTML = "";
@@ -19,7 +90,7 @@ function mostrarVacio(mensaje, mostrarCrear) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn";
-    btn.textContent = "+ Crear proyecto";
+    btn.textContent = "+ Proyecto";
     btn.addEventListener("click", () => abrirPanelCrearProyecto(true));
     div.appendChild(btn);
   }
@@ -30,7 +101,11 @@ function abrirPanelCrearProyecto(forzarAbrir = false) {
   const sec = document.getElementById("panel-crear-proy");
   const abrir = forzarAbrir ? true : sec.style.display === "none";
   sec.style.display = abrir ? "flex" : "none";
-  if (abrir) actualizarVistaPreviaCrear();
+  if (abrir) {
+    montarSwatches("crear-swatches", document.getElementById("proy-tema"), actualizarVistaPreviaCrear);
+    montarPillsModo("crear-modos", document.getElementById("proy-modo-marca"), actualizarVistaPreviaCrear);
+    actualizarVistaPreviaCrear();
+  }
 }
 
 function obtenerRgbCrear() {
@@ -66,13 +141,13 @@ function sincronizarRgbCrear(origen) {
 function actualizarVistaPreviaCrear() {
   const caja = document.getElementById("preview-crear");
   if (!caja) return;
-  const nombre = document.getElementById("proy-nombre").value.trim() || "Nuevo proyecto";
-  const desc = document.getElementById("proy-desc").value.trim() || "Descripcion o detalles";
+  const nombre = document.getElementById("proy-nombre").value.trim() || "Proyecto";
+  const desc = document.getElementById("proy-desc").value.trim() || "Descripcion";
   const tema = document.getElementById("proy-tema").value;
   const modoMarca = document.getElementById("proy-modo-marca").value;
   const rgb = obtenerRgbCrear();
 
-  document.getElementById("box-rgb-crear").style.display = tema === "rgb" ? "flex" : "none";
+  document.getElementById("box-rgb-crear").style.display = tema === "rgb" ? "block" : "none";
   caja.dataset.tema = tema;
   if (tema === "rgb") {
     aplicarVariablesRgbEnElemento(caja, rgb);
@@ -91,6 +166,9 @@ function actualizarVistaPreviaCrear() {
   }
   renderMarcaEnContenedor(caja.querySelector(".minivista-marca"), { nombre, logo: nuevoLogo, modoMarca });
   caja.querySelector(".minivista-desc").textContent = desc;
+  actualizarThumb("crear-thumb-logo", nuevoLogo);
+  actualizarThumb("crear-thumb-banner", nuevoBanner);
+  actualizarThumb("crear-thumb-fondo", nuevoFondo);
 }
 
 function renderPanelAjustesActivo() {
@@ -108,57 +186,45 @@ function renderPanelAjustesActivo() {
   panel.className = "panel";
 
   const h2 = document.createElement("h2");
-  h2.textContent = `Ajustes de "${proyectoActual.nombre}"`;
+  h2.textContent = `⚙ ${proyectoActual.nombre}`;
   panel.appendChild(h2);
 
   let borradorLogo = proyectoActual.logo || "";
   let borradorBanner = proyectoActual.banner || "";
   let borradorFondo = proyectoActual.fondo || "";
 
-  const lblNombre = document.createElement("label");
-  lblNombre.textContent = "Nombre";
   const inpNombre = document.createElement("input");
   inpNombre.type = "text";
+  inpNombre.placeholder = "Nombre";
   inpNombre.value = proyectoActual.nombre || "";
-  lblNombre.appendChild(inpNombre);
 
-  const lblDesc = document.createElement("label");
-  lblDesc.textContent = "Descripcion o detalles";
   const inpDesc = document.createElement("input");
   inpDesc.type = "text";
+  inpDesc.placeholder = "Descripcion corta";
   inpDesc.value = proyectoActual.descripcion || "";
-  lblDesc.appendChild(inpDesc);
 
-  const lblTema = document.createElement("label");
-  lblTema.textContent = "Color";
   const selTema = document.createElement("select");
-  [
-    ["neutro", "Neutro"],
-    ["rosa", "Rosa"],
-    ["azul", "Azul"],
-    ["esmeralda", "Esmeralda"],
-    ["ambar", "Ambar"],
-    ["rgb", "Personalizado (RGB)"]
-  ].forEach(([val, txt]) => {
+  selTema.className = "oculto-select";
+  TEMAS_VISUALES.forEach(([val]) => {
     const opt = document.createElement("option");
     opt.value = val;
-    opt.textContent = txt;
     if ((proyectoActual.tema || "neutro") === val) opt.selected = true;
     selTema.appendChild(opt);
   });
-  lblTema.appendChild(selTema);
+
+  const grupoColor = document.createElement("div");
+  grupoColor.className = "bloque-visual-grupo";
+  const etqColor = document.createElement("span");
+  etqColor.className = "etiqueta-mini";
+  etqColor.textContent = "🎨 Color";
+  const swatchesEdit = document.createElement("div");
+  swatchesEdit.className = "swatches-fila";
+  grupoColor.append(etqColor, swatchesEdit, selTema);
 
   const rgbInit = proyectoActual.rgb || { r: 219, g: 39, b: 119 };
   const rgbBox = document.createElement("div");
   rgbBox.className = "rgb-box";
-  rgbBox.style.display = (proyectoActual.tema || "neutro") === "rgb" ? "flex" : "none";
-
-  const lblPicker = document.createElement("label");
-  lblPicker.textContent = "Selector de color RGB";
-  const picker = document.createElement("input");
-  picker.type = "color";
-  picker.value = rgbToHex(rgbInit.r, rgbInit.g, rgbInit.b);
-  lblPicker.appendChild(picker);
+  rgbBox.style.display = (proyectoActual.tema || "neutro") === "rgb" ? "block" : "none";
 
   const rgbInputs = document.createElement("div");
   rgbInputs.className = "rgb-inputs";
@@ -176,55 +242,149 @@ function renderPanelAjustesActivo() {
   const cR = mkCanal("R", rgbInit.r);
   const cG = mkCanal("G", rgbInit.g);
   const cB = mkCanal("B", rgbInit.b);
-  rgbInputs.append(cR.l, cG.l, cB.l);
-  rgbBox.append(lblPicker, rgbInputs);
+  const lPick = document.createElement("label");
+  lPick.textContent = "🎨";
+  const picker = document.createElement("input");
+  picker.type = "color";
+  picker.value = rgbToHex(rgbInit.r, rgbInit.g, rgbInit.b);
+  lPick.appendChild(picker);
+  rgbInputs.append(cR.l, cG.l, cB.l, lPick);
+  rgbBox.appendChild(rgbInputs);
 
-  const lblModo = document.createElement("label");
-  lblModo.textContent = "Mostrar en encabezado";
   const selModo = document.createElement("select");
-  [["solo-logo", "Solo logo / perfil"], ["logo-y-nombre", "Logo y nombre"], ["solo-nombre", "Solo nombre"]].forEach(([val, txt]) => {
+  selModo.className = "oculto-select";
+  MODOS_VISUALES.forEach(([val]) => {
     const opt = document.createElement("option");
     opt.value = val;
-    opt.textContent = txt;
     const modAct = proyectoActual.modoMarca || (proyectoActual.logo ? "solo-logo" : "solo-nombre");
     if (modAct === val) opt.selected = true;
     selModo.appendChild(opt);
   });
-  lblModo.appendChild(selModo);
 
-  const lblLogo = document.createElement("label");
-  lblLogo.className = "btn-foto";
-  lblLogo.innerHTML = '<span>Cambiar o poner logo / perfil</span><input type="file" accept="image/*">';
-  const inpLogo = lblLogo.querySelector("input");
+  const grupoModo = document.createElement("div");
+  grupoModo.className = "bloque-visual-grupo";
+  const etqModo = document.createElement("span");
+  etqModo.className = "etiqueta-mini";
+  etqModo.textContent = "🏷 Encabezado";
+  const pillsEdit = document.createElement("div");
+  pillsEdit.className = "modo-pills";
+  grupoModo.append(etqModo, pillsEdit, selModo);
 
-  const btnQuitarLogo = document.createElement("button");
-  btnQuitarLogo.type = "button";
-  btnQuitarLogo.className = "btn-secundario";
-  btnQuitarLogo.textContent = "Quitar logo / perfil";
+  const mediosGrid = document.createElement("div");
+  mediosGrid.className = "medios-grid";
 
-  const lblBanner = document.createElement("label");
-  lblBanner.className = "btn-foto";
-  lblBanner.innerHTML = '<span>Cambiar o poner banner / portada</span><input type="file" accept="image/*">';
-  const inpBanner = lblBanner.querySelector("input");
+  const crearTarjetaMedio = (titulo, srcInicial, onSubir, onQuitar) => {
+    const card = document.createElement("div");
+    card.className = "medio-card";
+    const t = document.createElement("span");
+    t.className = "medio-titulo";
+    t.textContent = titulo;
+    const thumb = document.createElement("div");
+    thumb.className = "medio-thumb-box";
+    const pintarThumb = (src) => {
+      thumb.innerHTML = "";
+      if (src) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        thumb.appendChild(img);
+      } else {
+        const s = document.createElement("span");
+        s.className = "medio-vacio";
+        s.textContent = "—";
+        thumb.appendChild(s);
+      }
+    };
+    pintarThumb(srcInicial);
 
-  const btnQuitarBanner = document.createElement("button");
-  btnQuitarBanner.type = "button";
-  btnQuitarBanner.className = "btn-secundario";
-  btnQuitarBanner.textContent = "Quitar banner";
+    const btns = document.createElement("div");
+    btns.className = "medio-btns";
+    const lblSub = document.createElement("label");
+    lblSub.className = "btn-mini-subir";
+    lblSub.textContent = "↑";
+    const inpSub = document.createElement("input");
+    inpSub.type = "file";
+    inpSub.accept = "image/*";
+    inpSub.addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const nueva = await onSubir(f);
+      pintarThumb(nueva);
+    });
+    lblSub.appendChild(inpSub);
 
-  const lblFondo = document.createElement("label");
-  lblFondo.className = "btn-foto";
-  lblFondo.innerHTML = '<span>Cambiar o poner fondo de pantalla</span><input type="file" accept="image/*">';
-  const inpFondo = lblFondo.querySelector("input");
+    const btnQuit = document.createElement("button");
+    btnQuit.type = "button";
+    btnQuit.className = "btn-mini-quitar";
+    btnQuit.textContent = "✕";
+    btnQuit.addEventListener("click", () => {
+      inpSub.value = "";
+      onQuitar();
+      pintarThumb("");
+    });
 
-  const btnQuitarFondo = document.createElement("button");
-  btnQuitarFondo.type = "button";
-  btnQuitarFondo.className = "btn-secundario";
-  btnQuitarFondo.textContent = "Quitar fondo";
+    btns.append(lblSub, btnQuit);
+    card.append(t, thumb, btns);
+    return card;
+  };
 
-  selTema.addEventListener("change", () => {
-    rgbBox.style.display = selTema.value === "rgb" ? "flex" : "none";
+  mediosGrid.append(
+    crearTarjetaMedio("🖼 Logo", borradorLogo, async (f) => {
+      borradorLogo = await comprimirFoto(f, 360, 0.85);
+      if (selModo.value === "solo-nombre") {
+        selModo.value = "solo-logo";
+        pillsEdit.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 0));
+      }
+      return borradorLogo;
+    }, () => {
+      borradorLogo = "";
+      selModo.value = "solo-nombre";
+      pillsEdit.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 2));
+    }),
+    crearTarjetaMedio("🏞 Banner", borradorBanner, async (f) => {
+      borradorBanner = await comprimirFoto(f, 960, 0.76);
+      return borradorBanner;
+    }, () => {
+      borradorBanner = "";
+    }),
+    crearTarjetaMedio("🌄 Fondo", borradorFondo, async (f) => {
+      borradorFondo = await comprimirFoto(f, 900, 0.72);
+      return borradorFondo;
+    }, () => {
+      borradorFondo = "";
+    })
+  );
+
+  TEMAS_VISUALES.forEach(([val, bg, etq]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "swatch-btn";
+    btn.style.background = bg;
+    btn.textContent = etq;
+    if (selTema.value === val) btn.classList.add("activa");
+    btn.addEventListener("click", () => {
+      selTema.value = val;
+      rgbBox.style.display = val === "rgb" ? "block" : "none";
+      swatchesEdit.querySelectorAll(".swatch-btn").forEach((b) => b.classList.remove("activa"));
+      btn.classList.add("activa");
+    });
+    swatchesEdit.appendChild(btn);
   });
+
+  MODOS_VISUALES.forEach(([val, etq]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pill-btn";
+    btn.textContent = etq;
+    if (selModo.value === val) btn.classList.add("activa");
+    btn.addEventListener("click", () => {
+      selModo.value = val;
+      pillsEdit.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("activa"));
+      btn.classList.add("activa");
+    });
+    pillsEdit.appendChild(btn);
+  });
+
   picker.addEventListener("input", () => {
     const rgb = hexToRgb(picker.value);
     cR.i.value = rgb.r;
@@ -243,40 +403,10 @@ function renderPanelAjustesActivo() {
     });
   });
 
-  inpLogo.addEventListener("change", async (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
-    borradorLogo = await comprimirFoto(f, 360, 0.85);
-    if (selModo.value === "solo-nombre") selModo.value = "solo-logo";
-  });
-  btnQuitarLogo.addEventListener("click", () => {
-    borradorLogo = "";
-    inpLogo.value = "";
-    selModo.value = "solo-nombre";
-  });
-  inpBanner.addEventListener("change", async (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
-    borradorBanner = await comprimirFoto(f, 960, 0.76);
-  });
-  btnQuitarBanner.addEventListener("click", () => {
-    borradorBanner = "";
-    inpBanner.value = "";
-  });
-  inpFondo.addEventListener("change", async (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
-    borradorFondo = await comprimirFoto(f, 900, 0.72);
-  });
-  btnQuitarFondo.addEventListener("click", () => {
-    borradorFondo = "";
-    inpFondo.value = "";
-  });
-
   const btnGuardar = document.createElement("button");
   btnGuardar.type = "button";
   btnGuardar.className = "btn";
-  btnGuardar.textContent = "Guardar cambios";
+  btnGuardar.textContent = "💾 Guardar";
   btnGuardar.addEventListener("click", async () => {
     const actualizado = {
       ...proyectoActual,
@@ -300,7 +430,7 @@ function renderPanelAjustesActivo() {
   const btnDup = document.createElement("button");
   btnDup.type = "button";
   btnDup.className = "btn-secundario";
-  btnDup.textContent = "Duplicar";
+  btnDup.textContent = "⧉ Duplicar";
   btnDup.addEventListener("click", async () => {
     const nuevoId = await guardarProyecto({
       nombre: `${proyectoActual.nombre} (Copia)`,
@@ -327,7 +457,7 @@ function renderPanelAjustesActivo() {
   const btnExp = document.createElement("button");
   btnExp.type = "button";
   btnExp.className = "btn-secundario";
-  btnExp.textContent = "Exportar";
+  btnExp.textContent = "⬇ Exportar";
   btnExp.addEventListener("click", async () => {
     const productos = await listarProductos(proyectoActual.id);
     const { id, ...datosProyecto } = proyectoActual;
@@ -347,10 +477,10 @@ function renderPanelAjustesActivo() {
   const btnBorrar = document.createElement("button");
   btnBorrar.type = "button";
   btnBorrar.className = "btn-peligro";
-  btnBorrar.textContent = "Borrar proyecto";
+  btnBorrar.textContent = "🗑 Borrar";
   btnBorrar.addEventListener("click", async () => {
-    if (!confirm(`¿Borrar el proyecto "${proyectoActual.nombre}" y todos sus productos?`)) return;
-    if (!confirm(`Segunda confirmacion: ¿borrar definitivamente "${proyectoActual.nombre}"?`)) return;
+    if (!confirm(`¿Borrar "${proyectoActual.nombre}"?`)) return;
+    if (!confirm(`¿Confirmar borrar "${proyectoActual.nombre}"?`)) return;
     await borrarProyectoYProductos(proyectoActual.id);
     const restantes = await listarProyectos();
     await cambiarProyectoActivo(restantes.length > 0 ? restantes[0].id : null);
@@ -358,22 +488,7 @@ function renderPanelAjustesActivo() {
     await cargar();
   });
 
-  panel.append(
-    lblNombre,
-    lblDesc,
-    lblTema,
-    rgbBox,
-    lblModo,
-    lblLogo,
-    btnQuitarLogo,
-    lblBanner,
-    btnQuitarBanner,
-    lblFondo,
-    btnQuitarFondo,
-    btnGuardar,
-    filaAcc,
-    btnBorrar
-  );
+  panel.append(inpNombre, inpDesc, grupoColor, rgbBox, grupoModo, mediosGrid, btnGuardar, filaAcc, btnBorrar);
   cont.appendChild(panel);
 }
 
@@ -386,7 +501,7 @@ function crearElementoVisual(prod) {
   }
   const box = document.createElement("div");
   box.className = "sin-foto-box";
-  box.textContent = "Sin foto";
+  box.textContent = "📷 —";
   return box;
 }
 
@@ -459,7 +574,7 @@ document.getElementById("form-editar-prod").addEventListener("submit", async (e)
 function render(filtro = "") {
   const box = document.getElementById("catalogo");
   if (!proyectoActual) {
-    mostrarVacio("No hay ningun proyecto creado todavia.", true);
+    mostrarVacio("Sin proyectos.", true);
     return;
   }
   box.innerHTML = "";
@@ -468,7 +583,7 @@ function render(filtro = "") {
     (p) => !p.vendido && p.cantidad > 0 && normalizarTexto(p.nombre).includes(q)
   );
   if (visibles.length === 0) {
-    mostrarVacio("No hay productos en este proyecto.", false);
+    mostrarVacio("Sin productos.", false);
     return;
   }
 
@@ -485,7 +600,7 @@ function render(filtro = "") {
     nom.textContent = p.nombre;
 
     const info = document.createElement("span");
-    info.textContent = `${p.precio.toFixed(2)} | Disp: ${p.cantidad}`;
+    info.textContent = `${p.precio.toFixed(2)} · ×${p.cantidad}`;
 
     const acciones = document.createElement("div");
     acciones.className = "tarjeta-acciones";
@@ -493,16 +608,13 @@ function render(filtro = "") {
     const btnTacharCant = document.createElement("button");
     btnTacharCant.type = "button";
     btnTacharCant.className = "btn-principal";
-    btnTacharCant.textContent = "Tachar unidades";
+    btnTacharCant.textContent = "✓ Tachar";
     btnTacharCant.addEventListener("click", async () => {
-      const resp = prompt(`¿Cuantas unidades de "${p.nombre}" se vendieron? (Disponible: ${p.cantidad})`, "1");
+      const resp = prompt(`¿Cuantas unidades? (Disp: ${p.cantidad})`, "1");
       if (resp === null) return;
       const cant = Number(resp);
-      if (!Number.isInteger(cant) || cant < 1 || cant > p.cantidad) {
-        alert("Ingresa un numero entero valido.");
-        return;
-      }
-      if (!confirm(`¿Confirmar tachar ${cant} unidad(es) de "${p.nombre}"?`)) return;
+      if (!Number.isInteger(cant) || cant < 1 || cant > p.cantidad) return;
+      if (!confirm(`¿Tachar ${cant}?`)) return;
       if (p.cantidad - cant > 0) {
         await guardarCambios({ ...p, cantidad: p.cantidad - cant });
       } else {
@@ -517,9 +629,9 @@ function render(filtro = "") {
     const btnSumar = document.createElement("button");
     btnSumar.type = "button";
     btnSumar.className = "btn-suave";
-    btnSumar.textContent = "+ Existencia";
+    btnSumar.textContent = "+ Stock";
     btnSumar.addEventListener("click", async () => {
-      const resp = prompt(`¿Cuantas existencias agregar a "${p.nombre}"?`, "1");
+      const resp = prompt(`¿Cuantas agregar?`, "1");
       if (resp === null) return;
       const sumar = Number(resp);
       if (!Number.isInteger(sumar) || sumar < 1) return;
@@ -530,9 +642,9 @@ function render(filtro = "") {
     const btnTacharTodo = document.createElement("button");
     btnTacharTodo.type = "button";
     btnTacharTodo.className = "btn-alerta";
-    btnTacharTodo.textContent = "Tachar todo";
+    btnTacharTodo.textContent = "✕ Todo";
     btnTacharTodo.addEventListener("click", async () => {
-      if (!confirm(`¿Tachar todo (${p.cantidad} unidad(es)) de "${p.nombre}" como vendido?`)) return;
+      if (!confirm(`¿Tachar todo (${p.cantidad})?`)) return;
       await guardarCambios({ ...p, cantidad: 0, vendido: true });
       cargar();
     });
@@ -545,16 +657,16 @@ function render(filtro = "") {
     const btnEditar = document.createElement("button");
     btnEditar.type = "button";
     btnEditar.className = "btn-suave";
-    btnEditar.textContent = "Editar";
+    btnEditar.textContent = "✎";
     btnEditar.addEventListener("click", () => abrirModalEditar(p));
 
     const btnBorrar = document.createElement("button");
     btnBorrar.type = "button";
     btnBorrar.className = "btn-alerta";
-    btnBorrar.textContent = "Borrar";
+    btnBorrar.textContent = "🗑";
     btnBorrar.addEventListener("click", async () => {
-      if (!confirm(`¿Borrar definitivamente "${p.nombre}"?`)) return;
-      if (!confirm(`Segunda confirmacion: ¿borrar "${p.nombre}"?`)) return;
+      if (!confirm(`¿Borrar "${p.nombre}"?`)) return;
+      if (!confirm(`¿Confirmar borrar?`)) return;
       await borrarProductoDefinitivo(p.id);
       cargar();
     });
@@ -573,7 +685,7 @@ async function poblarSelector() {
   if (proyectos.length === 0) {
     const opt = document.createElement("option");
     opt.value = "";
-    opt.textContent = "Sin proyectos";
+    opt.textContent = "—";
     sel.appendChild(opt);
     sel.disabled = true;
     return;
@@ -619,13 +731,11 @@ document.getElementById("proy-logo").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   nuevoLogo = await comprimirFoto(f, 360, 0.85);
-  document.getElementById("quitar-logo").style.display = "block";
   actualizarVistaPreviaCrear();
 });
 document.getElementById("quitar-logo").addEventListener("click", () => {
   nuevoLogo = "";
   document.getElementById("proy-logo").value = "";
-  document.getElementById("quitar-logo").style.display = "none";
   actualizarVistaPreviaCrear();
 });
 
@@ -633,13 +743,11 @@ document.getElementById("proy-banner").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   nuevoBanner = await comprimirFoto(f, 960, 0.76);
-  document.getElementById("quitar-banner").style.display = "block";
   actualizarVistaPreviaCrear();
 });
 document.getElementById("quitar-banner").addEventListener("click", () => {
   nuevoBanner = "";
   document.getElementById("proy-banner").value = "";
-  document.getElementById("quitar-banner").style.display = "none";
   actualizarVistaPreviaCrear();
 });
 
@@ -647,13 +755,11 @@ document.getElementById("proy-fondo").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   nuevoFondo = await comprimirFoto(f, 900, 0.72);
-  document.getElementById("quitar-fondo").style.display = "block";
   actualizarVistaPreviaCrear();
 });
 document.getElementById("quitar-fondo").addEventListener("click", () => {
   nuevoFondo = "";
   document.getElementById("proy-fondo").value = "";
-  document.getElementById("quitar-fondo").style.display = "none";
   actualizarVistaPreviaCrear();
 });
 

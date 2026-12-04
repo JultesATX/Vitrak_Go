@@ -15,57 +15,80 @@
       <select id="selector-proyecto" aria-label="Proyecto activo"></select>
       <button type="button" id="btn-nuevo-proy" class="btn-secundario">+ Proyecto</button>
     </div>
-    <input type="search" id="buscar" placeholder="Buscar producto...">
+    <input type="search" id="buscar" placeholder="🔍 Buscar...">
   </header>
 
   <section id="panel-crear-proy" class="form-box" style="display:none;">
     <form id="form-proyecto" class="panel">
-      <h2>Nuevo proyecto</h2>
-      <label>Nombre del proyecto<input type="text" id="proy-nombre" required></label>
-      <label>Descripcion o detalles (opcional)<input type="text" id="proy-desc" placeholder="Ej. Salon de belleza y productos"></label>
-      <label>Color del proyecto
-        <select id="proy-tema">
+      <h2>✦ Nuevo proyecto</h2>
+      <input type="text" id="proy-nombre" placeholder="Nombre del proyecto" required>
+      <input type="text" id="proy-desc" placeholder="Descripcion corta (opcional)">
+
+      <div class="bloque-visual-grupo">
+        <span class="etiqueta-mini">🎨 Color</span>
+        <div class="swatches-fila" id="crear-swatches"></div>
+        <select id="proy-tema" class="oculto-select">
           <option value="neutro">Neutro</option>
           <option value="rosa">Rosa</option>
           <option value="azul">Azul</option>
           <option value="esmeralda">Esmeralda</option>
           <option value="ambar">Ambar</option>
-          <option value="rgb">Personalizado (RGB)</option>
+          <option value="rgb">RGB</option>
         </select>
-      </label>
+      </div>
+
       <div id="box-rgb-crear" class="rgb-box" style="display:none;">
-        <label>Selector de color RGB<input type="color" id="proy-color-picker" value="#db2777"></label>
         <div class="rgb-inputs">
           <label>R <input type="number" id="proy-r" min="0" max="255" value="219"></label>
           <label>G <input type="number" id="proy-g" min="0" max="255" value="39"></label>
           <label>B <input type="number" id="proy-b" min="0" max="255" value="119"></label>
+          <label>🎨 <input type="color" id="proy-color-picker" value="#db2777"></label>
         </div>
       </div>
-      <label class="btn-foto">
-        <span>Logo / Perfil (opcional)</span>
-        <input type="file" id="proy-logo" accept="image/*">
-      </label>
-      <button type="button" id="quitar-logo" class="btn-secundario" style="display:none;">Quitar logo / perfil</button>
-      <label>Mostrar en encabezado
-        <select id="proy-modo-marca">
-          <option value="solo-logo">Solo logo / perfil</option>
+
+      <div class="bloque-visual-grupo">
+        <span class="etiqueta-mini">🏷 Encabezado</span>
+        <div class="modo-pills" id="crear-modos">
+          <button type="button" data-modo="solo-logo" class="pill-btn">🖼 Logo</button>
+          <button type="button" data-modo="logo-y-nombre" class="pill-btn">🖼 + Aa</button>
+          <button type="button" data-modo="solo-nombre" class="pill-btn">Aa Nombre</button>
+        </div>
+        <select id="proy-modo-marca" class="oculto-select">
+          <option value="solo-logo">Solo logo</option>
           <option value="logo-y-nombre">Logo y nombre</option>
           <option value="solo-nombre">Solo nombre</option>
         </select>
-      </label>
-      <label class="btn-foto">
-        <span>Banner / Portada (opcional)</span>
-        <input type="file" id="proy-banner" accept="image/*">
-      </label>
-      <button type="button" id="quitar-banner" class="btn-secundario" style="display:none;">Quitar banner</button>
-      <label class="btn-foto">
-        <span>Fondo de pantalla (opcional)</span>
-        <input type="file" id="proy-fondo" accept="image/*">
-      </label>
-      <button type="button" id="quitar-fondo" class="btn-secundario" style="display:none;">Quitar fondo</button>
+      </div>
+
+      <div class="medios-grid">
+        <div class="medio-card">
+          <span class="medio-titulo">🖼 Logo</span>
+          <div class="medio-thumb-box" id="crear-thumb-logo"><span class="medio-vacio">—</span></div>
+          <div class="medio-btns">
+            <label class="btn-mini-subir">↑<input type="file" id="proy-logo" accept="image/*"></label>
+            <button type="button" id="quitar-logo" class="btn-mini-quitar">✕</button>
+          </div>
+        </div>
+        <div class="medio-card">
+          <span class="medio-titulo">🏞 Banner</span>
+          <div class="medio-thumb-box" id="crear-thumb-banner"><span class="medio-vacio">—</span></div>
+          <div class="medio-btns">
+            <label class="btn-mini-subir">↑<input type="file" id="proy-banner" accept="image/*"></label>
+            <button type="button" id="quitar-banner" class="btn-mini-quitar">✕</button>
+          </div>
+        </div>
+        <div class="medio-card">
+          <span class="medio-titulo">🌄 Fondo</span>
+          <div class="medio-thumb-box" id="crear-thumb-fondo"><span class="medio-vacio">—</span></div>
+          <div class="medio-btns">
+            <label class="btn-mini-subir">↑<input type="file" id="proy-fondo" accept="image/*"></label>
+            <button type="button" id="quitar-fondo" class="btn-mini-quitar">✕</button>
+          </div>
+        </div>
+      </div>
 
       <div class="minivista-wrap">
-        <span class="minivista-etiqueta">Vista previa</span>
+        <span class="etiqueta-mini">👁 Vista previa</span>
         <div id="preview-crear" class="minivista-perfil" data-tema="neutro">
           <div class="minivista-banner"></div>
           <div class="minivista-cuerpo">
@@ -77,8 +100,8 @@
       </div>
 
       <div class="acciones-fila">
-        <button type="button" id="btn-cancelar-proy" class="btn-secundario">Cancelar</button>
-        <button type="submit" class="btn">Guardar proyecto</button>
+        <button type="button" id="btn-cancelar-proy" class="btn-secundario">✕ Cancelar</button>
+        <button type="submit" class="btn">💾 Guardar</button>
       </div>
     </form>
   </section>
@@ -88,37 +111,37 @@
 
   <section id="modal-editar" class="modal-fondo" style="display:none;" aria-modal="true">
     <form id="form-editar-prod" class="panel modal-panel">
-      <h2>Editar producto</h2>
+      <h2>✎ Producto</h2>
       <label class="btn-foto">
-        <span>Cambiar o agregar foto (opcional)</span>
+        <span>📷 Foto (opcional)</span>
         <input type="file" id="edit-foto" accept="image/*" capture="environment">
       </label>
       <img id="edit-previa" class="previa" alt="Vista previa">
-      <button type="button" id="edit-quitar-foto" class="btn-secundario">Quitar foto</button>
+      <button type="button" id="edit-quitar-foto" class="btn-secundario">✕ Sin foto</button>
       <label>Nombre<input type="text" id="edit-nombre" required></label>
       <label>Precio<input type="number" id="edit-precio" step="0.01" min="0" required></label>
       <label>Cantidad<input type="number" id="edit-cantidad" min="0" required></label>
-      <label>Figura guia
+      <label>Figura
         <select id="edit-figura">
-          <option value="circulo">Circulo</option>
-          <option value="cuadro">Cuadro</option>
-          <option value="triangulo">Triangulo</option>
-          <option value="rombo">Rombo</option>
+          <option value="circulo">● Circulo</option>
+          <option value="cuadro">■ Cuadro</option>
+          <option value="triangulo">▲ Triangulo</option>
+          <option value="rombo">◆ Rombo</option>
         </select>
       </label>
       <div class="acciones-fila">
-        <button type="button" id="cancelar-editar" class="btn-secundario">Cancelar</button>
-        <button type="submit" class="btn">Guardar cambios</button>
+        <button type="button" id="cancelar-editar" class="btn-secundario">✕</button>
+        <button type="submit" class="btn">💾 Guardar</button>
       </div>
     </form>
   </section>
 
   <main id="catalogo" class="grid"></main>
   <nav class="nav">
-    <a href="index.html" class="activo">Vitrina</a>
-    <a href="agregar.html">+ Foto</a>
-    <a href="historial.html">Vendidos</a>
-    <a href="respaldo.html">Copia</a>
+    <a href="index.html" class="activo">🛍 Vitrina</a>
+    <a href="agregar.html">＋ Foto</a>
+    <a href="historial.html">✓ Vendidos</a>
+    <a href="respaldo.html">⇄ Copia</a>
   </nav>
   <script src="js/db.js"></script>
   <script src="js/catalogo.js"></script>
