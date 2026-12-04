@@ -10,6 +10,7 @@ let nuevoBanner = "";
 let nuevoFondo = "";
 let ajustesAbiertos = false;
 let agregarProdAbierto = false;
+let vendidosAbierto = false;
 
 const TEMAS_VISUALES = [
   ["neutro", "#334155", ""],
@@ -29,7 +30,7 @@ const MODOS_VISUALES = [
 const FONDOS_VISUALES = [
   ["blanco", "⬜ Blanco"],
   ["color", "🎨 Color"],
-  ["imagen", "🌄 Imagen"]
+  ["imagen", "🌄 Papel tapiz"]
 ];
 
 function actualizarThumb(boxId, src, simboloVacio) {
@@ -105,6 +106,17 @@ function sincronizarPanelesProyecto() {
   const secProd = document.getElementById("panel-agregar-prod");
   if (secProd) {
     secProd.style.display = proyectoActual && agregarProdAbierto ? "flex" : "none";
+  }
+  const secVendidos = document.getElementById("panel-vendidos-proyecto");
+  if (secVendidos) {
+    secVendidos.style.display = proyectoActual && vendidosAbierto ? "block" : "none";
+    if (proyectoActual && vendidosAbierto) {
+      renderVendidosProyecto();
+    }
+  }
+  const btnVend = document.getElementById("btn-vendidos-vista");
+  if (btnVend) {
+    btnVend.className = vendidosAbierto ? "btn" : "btn-secundario";
   }
   renderPanelAjustesActivo();
 }
@@ -268,6 +280,12 @@ function renderPanelAjustesActivo() {
   let borradorBanner = proyectoActual.banner || "";
   let borradorFondo = proyectoActual.fondo || "";
 
+  const grupoDatos = document.createElement("div");
+  grupoDatos.className = "bloque-visual-grupo";
+  const etqDatos = document.createElement("span");
+  etqDatos.className = "etiqueta-mini";
+  etqDatos.textContent = "Datos";
+
   const inpNombre = document.createElement("input");
   inpNombre.type = "text";
   inpNombre.placeholder = "Nombre";
@@ -277,6 +295,7 @@ function renderPanelAjustesActivo() {
   inpDesc.type = "text";
   inpDesc.placeholder = "Descripcion corta";
   inpDesc.value = proyectoActual.descripcion || "";
+  grupoDatos.append(etqDatos, inpNombre, inpDesc);
 
   const selTema = document.createElement("select");
   selTema.className = "oculto-select";
@@ -364,6 +383,12 @@ function renderPanelAjustesActivo() {
   pillsFondo.className = "modo-pills";
   grupoFondo.append(etqFondo, pillsFondo, selFondo);
 
+  const grupoMedios = document.createElement("div");
+  grupoMedios.className = "bloque-visual-grupo";
+  const etqMedios = document.createElement("span");
+  etqMedios.className = "etiqueta-mini";
+  etqMedios.textContent = "Multimedia";
+
   const mediosGrid = document.createElement("div");
   mediosGrid.className = "medios-grid";
 
@@ -423,7 +448,7 @@ function renderPanelAjustesActivo() {
   };
 
   mediosGrid.append(
-    crearTarjetaMedio("🖼 1:1", "🖼?", borradorLogo, async (f) => {
+    crearTarjetaMedio("🖼 Perfil 1:1", "🖼?", borradorLogo, async (f) => {
       borradorLogo = await recortarPerfilCuadrado(f, 512, 0.86);
       if (selModo.value === "solo-nombre") {
         selModo.value = "solo-logo";
@@ -435,13 +460,13 @@ function renderPanelAjustesActivo() {
       selModo.value = "solo-nombre";
       pillsEdit.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 2));
     }),
-    crearTarjetaMedio("🏞 Banner", "🏞?", borradorBanner, async (f) => {
-      borradorBanner = await comprimirFoto(f, 1024, 0.78);
+    crearTarjetaMedio("🏞 Portada", "🏞?", borradorBanner, async (f) => {
+      borradorBanner = await comprimirFoto(f, 1280, 0.8);
       return borradorBanner;
     }, () => {
       borradorBanner = "";
     }),
-    crearTarjetaMedio("🌄 Fondo", "🌄?", borradorFondo, async (f) => {
+    crearTarjetaMedio("🌄 Papel tapiz", "🌄?", borradorFondo, async (f) => {
       borradorFondo = await comprimirFoto(f, 900, 0.72);
       selFondo.value = "imagen";
       pillsFondo.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 2));
@@ -452,6 +477,7 @@ function renderPanelAjustesActivo() {
       pillsFondo.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 0));
     })
   );
+  grupoMedios.append(etqMedios, mediosGrid);
 
   TEMAS_VISUALES.forEach(([val, bg, etq]) => {
     const btn = document.createElement("button");
@@ -537,13 +563,16 @@ function renderPanelAjustesActivo() {
     await cargar();
   });
 
-  const filaAcc = document.createElement("div");
-  filaAcc.className = "acciones-fila";
+  const grupoProyecto = document.createElement("div");
+  grupoProyecto.className = "bloque-visual-grupo";
+  const etqProy = document.createElement("span");
+  etqProy.className = "etiqueta-mini";
+  etqProy.textContent = "Proyecto";
 
   const btnDup = document.createElement("button");
   btnDup.type = "button";
   btnDup.className = "btn-secundario";
-  btnDup.textContent = "⧉ Duplicar";
+  btnDup.textContent = "⧉ Duplicar proyecto";
   btnDup.addEventListener("click", async () => {
     const nuevoId = await guardarProyecto({
       nombre: `${proyectoActual.nombre} (Copia)`,
@@ -568,30 +597,10 @@ function renderPanelAjustesActivo() {
     await cargar();
   });
 
-  const btnExp = document.createElement("button");
-  btnExp.type = "button";
-  btnExp.className = "btn-secundario";
-  btnExp.textContent = "⬇ Exportar";
-  btnExp.addEventListener("click", async () => {
-    const productos = await listarProductos(proyectoActual.id);
-    const { id, ...datosProyecto } = proyectoActual;
-    const limpios = productos.map(({ id: _pid, proyectoId: _prid, ...resto }) => resto);
-    const slug = proyectoActual.nombre.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "proyecto";
-    const blob = new Blob([JSON.stringify({ proyecto: datosProyecto, productos: limpios }, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `proyecto-${slug}-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-
-  filaAcc.append(btnDup, btnExp);
-
   const btnBorrar = document.createElement("button");
   btnBorrar.type = "button";
   btnBorrar.className = "btn-peligro";
-  btnBorrar.textContent = "🗑 Borrar";
+  btnBorrar.textContent = "🗑 Borrar proyecto";
   btnBorrar.addEventListener("click", async () => {
     if (!confirm(`¿Borrar "${proyectoActual.nombre}"?`)) return;
     if (!confirm(`¿Confirmar borrar "${proyectoActual.nombre}"?`)) return;
@@ -601,10 +610,12 @@ function renderPanelAjustesActivo() {
     dentroDeProyecto = false;
     ajustesAbiertos = false;
     agregarProdAbierto = false;
+    vendidosAbierto = false;
     await cargar();
   });
 
-  panel.append(inpNombre, inpDesc, grupoColor, rgbBox, grupoModo, grupoFondo, mediosGrid, btnGuardar, filaAcc, btnBorrar);
+  grupoProyecto.append(etqProy, btnDup, btnBorrar);
+  panel.append(grupoDatos, grupoColor, rgbBox, grupoModo, grupoFondo, grupoMedios, btnGuardar, grupoProyecto);
   cont.appendChild(panel);
 }
 
@@ -623,6 +634,7 @@ function renderAlbumes(filtro = "") {
       dentroDeProyecto = true;
       ajustesAbiertos = false;
       agregarProdAbierto = false;
+      vendidosAbierto = false;
       await cargar();
     });
 
@@ -713,7 +725,20 @@ document.getElementById("nuevo-prod-quitar-foto").addEventListener("click", () =
 document.getElementById("btn-agregar-prod-vista").addEventListener("click", () => {
   if (!proyectoActual) return;
   agregarProdAbierto = !agregarProdAbierto;
-  if (agregarProdAbierto) ajustesAbiertos = false;
+  if (agregarProdAbierto) {
+    ajustesAbiertos = false;
+    vendidosAbierto = false;
+  }
+  sincronizarPanelesProyecto();
+});
+
+document.getElementById("btn-vendidos-vista").addEventListener("click", () => {
+  if (!proyectoActual) return;
+  vendidosAbierto = !vendidosAbierto;
+  if (vendidosAbierto) {
+    ajustesAbiertos = false;
+    agregarProdAbierto = false;
+  }
   sincronizarPanelesProyecto();
 });
 
@@ -834,6 +859,64 @@ document.getElementById("form-editar-prod").addEventListener("submit", async (e)
   cargar();
 });
 
+function renderVendidosProyecto() {
+  const box = document.getElementById("grid-vendidos-proyecto");
+  if (!box) return;
+  box.innerHTML = "";
+  const vendidos = datos.filter((p) => p.vendido || p.cantidad <= 0);
+  if (vendidos.length === 0) {
+    const div = document.createElement("div");
+    div.className = "vacio";
+    div.textContent = "Sin vendidos en este proyecto.";
+    box.appendChild(div);
+    return;
+  }
+
+  vendidos.forEach((p) => {
+    const card = document.createElement("article");
+    card.className = "tarjeta vendida";
+
+    const visual = crearElementoVisual(p);
+    const fig = document.createElement("span");
+    fig.className = "figura";
+    fig.textContent = p.figura;
+
+    const nom = document.createElement("strong");
+    nom.className = "tachado";
+    nom.textContent = p.nombre;
+
+    const info = document.createElement("span");
+    info.textContent = `${Number(p.precio || 0).toFixed(2)} · Vendido`;
+
+    const btnRestaurar = document.createElement("button");
+    btnRestaurar.type = "button";
+    btnRestaurar.className = "btn-suave";
+    btnRestaurar.textContent = "↺ Restaurar";
+    btnRestaurar.addEventListener("click", async () => {
+      const resp = prompt("¿Cantidad a restaurar?", "1");
+      if (resp === null) return;
+      const cant = Number(resp);
+      if (!Number.isInteger(cant) || cant < 1) return;
+      await guardarCambios({ ...p, cantidad: cant, vendido: false });
+      await cargar();
+    });
+
+    const btnBorrar = document.createElement("button");
+    btnBorrar.type = "button";
+    btnBorrar.className = "btn-alerta";
+    btnBorrar.textContent = "🗑";
+    btnBorrar.addEventListener("click", async () => {
+      if (!confirm(`¿Borrar "${p.nombre}"?`)) return;
+      if (!confirm(`¿Confirmar borrar?`)) return;
+      await borrarProductoDefinitivo(p.id);
+      await cargar();
+    });
+
+    card.append(visual, fig, nom, info, btnRestaurar, btnBorrar);
+    box.appendChild(card);
+  });
+}
+
 function renderCatalogo(filtro = "") {
   const box = document.getElementById("catalogo");
   box.innerHTML = "";
@@ -949,7 +1032,6 @@ async function cargar() {
   const barraProyecto = document.getElementById("barra-proyecto");
   const gridAlbumes = document.getElementById("grid-albumes");
   const vistaProyecto = document.getElementById("vista-proyecto");
-  const navPrincipal = document.getElementById("nav-principal");
 
   if (!dentroDeProyecto || !proyectoActual) {
     aplicarEstiloProyectoEnDocumento(null);
@@ -957,7 +1039,6 @@ async function cargar() {
     barraProyecto.style.display = "none";
     gridAlbumes.style.display = "grid";
     vistaProyecto.style.display = "none";
-    if (navPrincipal) navPrincipal.style.display = "flex";
     renderAlbumes(document.getElementById("buscar-proy").value);
     return;
   }
@@ -966,13 +1047,12 @@ async function cargar() {
   barraProyecto.style.display = "flex";
   gridAlbumes.style.display = "none";
   vistaProyecto.style.display = "block";
-  if (navPrincipal) navPrincipal.style.display = "none";
 
   aplicarEstiloProyectoEnDocumento(proyectoActual);
   renderEncabezadoMarcaActiva(proyectoActual);
   renderBannerPaginaProyecto(proyectoActual);
-  sincronizarPanelesProyecto();
   datos = await listarProductos(proyectoActual.id);
+  sincronizarPanelesProyecto();
   renderCatalogo(document.getElementById("buscar").value);
 }
 
@@ -985,12 +1065,16 @@ document.getElementById("btn-volver-albumes").addEventListener("click", () => {
   dentroDeProyecto = false;
   ajustesAbiertos = false;
   agregarProdAbierto = false;
+  vendidosAbierto = false;
   cargar();
 });
 
 document.getElementById("btn-tuerca-activa").addEventListener("click", () => {
   ajustesAbiertos = !ajustesAbiertos;
-  if (ajustesAbiertos) agregarProdAbierto = false;
+  if (ajustesAbiertos) {
+    agregarProdAbierto = false;
+    vendidosAbierto = false;
+  }
   sincronizarPanelesProyecto();
 });
 
@@ -1019,7 +1103,7 @@ document.getElementById("quitar-logo").addEventListener("click", () => {
 document.getElementById("proy-banner").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  nuevoBanner = await comprimirFoto(f, 1024, 0.78);
+  nuevoBanner = await comprimirFoto(f, 1280, 0.8);
   actualizarVistaPreviaCrear();
 });
 document.getElementById("quitar-banner").addEventListener("click", () => {
@@ -1068,6 +1152,7 @@ document.getElementById("form-proyecto").addEventListener("submit", async (e) =>
   dentroDeProyecto = true;
   ajustesAbiertos = false;
   agregarProdAbierto = false;
+  vendidosAbierto = false;
   await cargar();
 });
 

@@ -15,7 +15,10 @@
       <h1 id="titulo-proyecto" data-fijo="1">🛍 Vitrina</h1>
       <button type="button" id="btn-nuevo-proy" class="btn">＋ Proyecto</button>
     </div>
-    <input type="search" id="buscar-proy" placeholder="🔍 Buscar...">
+    <div class="barra-grupo">
+      <a href="respaldo.html" class="btn-secundario enlace-btn">⇄ Importar / Exportar</a>
+      <input type="search" id="buscar-proy" placeholder="🔍 Buscar...">
+    </div>
   </header>
 
   <header class="barra" id="barra-proyecto" style="display:none;">
@@ -25,7 +28,8 @@
     </div>
     <div class="barra-grupo">
       <button type="button" id="btn-agregar-prod-vista" class="btn">＋ Producto</button>
-      <button type="button" id="btn-tuerca-activa" class="btn-tuerca" title="Ajustes">⚙</button>
+      <button type="button" id="btn-vendidos-vista" class="btn-secundario">✓ Vendidos</button>
+      <button type="button" id="btn-tuerca-activa" class="btn btn-tuerca" title="Ajustes">⚙</button>
       <input type="search" id="buscar" placeholder="🔍 Buscar...">
     </div>
   </header>
@@ -33,8 +37,11 @@
   <section id="panel-crear-proy" class="form-box" style="display:none;">
     <form id="form-proyecto" class="panel">
       <h2>✦ Nuevo proyecto</h2>
-      <input type="text" id="proy-nombre" placeholder="Nombre del proyecto" required>
-      <input type="text" id="proy-desc" placeholder="Descripcion corta (opcional)">
+      <div class="bloque-visual-grupo">
+        <span class="etiqueta-mini">Datos</span>
+        <input type="text" id="proy-nombre" placeholder="Nombre del proyecto" required>
+        <input type="text" id="proy-desc" placeholder="Descripcion corta (opcional)">
+      </div>
 
       <div class="bloque-visual-grupo">
         <span class="etiqueta-mini">🎨 Color</span>
@@ -77,38 +84,41 @@
         <div class="modo-pills" id="crear-fondo-modos">
           <button type="button" data-fmodo="blanco" class="pill-btn">⬜ Blanco</button>
           <button type="button" data-fmodo="color" class="pill-btn">🎨 Color</button>
-          <button type="button" data-fmodo="imagen" class="pill-btn">🌄 Imagen</button>
+          <button type="button" data-fmodo="imagen" class="pill-btn">🌄 Papel tapiz</button>
         </div>
         <select id="proy-tipo-fondo" class="oculto-select">
           <option value="blanco">Blanco</option>
           <option value="color">Color</option>
-          <option value="imagen">Imagen</option>
+          <option value="imagen">Papel tapiz</option>
         </select>
       </div>
 
-      <div class="medios-grid">
-        <div class="medio-card">
-          <span class="medio-titulo">🖼 Perfil</span>
-          <div class="medio-thumb-box" id="crear-thumb-logo"><span class="medio-vacio">🖼?</span></div>
-          <div class="medio-btns">
-            <label class="btn-mini-subir">↑<input type="file" id="proy-logo" accept="image/*"></label>
-            <button type="button" id="quitar-logo" class="btn-mini-quitar">✕</button>
+      <div class="bloque-visual-grupo">
+        <span class="etiqueta-mini">Multimedia</span>
+        <div class="medios-grid">
+          <div class="medio-card">
+            <span class="medio-titulo">🖼 Perfil 1:1</span>
+            <div class="medio-thumb-box" id="crear-thumb-logo"><span class="medio-vacio">🖼?</span></div>
+            <div class="medio-btns">
+              <label class="btn-mini-subir">↑<input type="file" id="proy-logo" accept="image/*"></label>
+              <button type="button" id="quitar-logo" class="btn-mini-quitar">✕</button>
+            </div>
           </div>
-        </div>
-        <div class="medio-card">
-          <span class="medio-titulo">🏞 Banner</span>
-          <div class="medio-thumb-box" id="crear-thumb-banner"><span class="medio-vacio">🏞?</span></div>
-          <div class="medio-btns">
-            <label class="btn-mini-subir">↑<input type="file" id="proy-banner" accept="image/*"></label>
-            <button type="button" id="quitar-banner" class="btn-mini-quitar">✕</button>
+          <div class="medio-card">
+            <span class="medio-titulo">🏞 Portada</span>
+            <div class="medio-thumb-box" id="crear-thumb-banner"><span class="medio-vacio">🏞?</span></div>
+            <div class="medio-btns">
+              <label class="btn-mini-subir">↑<input type="file" id="proy-banner" accept="image/*"></label>
+              <button type="button" id="quitar-banner" class="btn-mini-quitar">✕</button>
+            </div>
           </div>
-        </div>
-        <div class="medio-card">
-          <span class="medio-titulo">🌄 Fondo</span>
-          <div class="medio-thumb-box" id="crear-thumb-fondo"><span class="medio-vacio">🌄?</span></div>
-          <div class="medio-btns">
-            <label class="btn-mini-subir">↑<input type="file" id="proy-fondo" accept="image/*"></label>
-            <button type="button" id="quitar-fondo" class="btn-mini-quitar">✕</button>
+          <div class="medio-card">
+            <span class="medio-titulo">🌄 Papel tapiz</span>
+            <div class="medio-thumb-box" id="crear-thumb-fondo"><span class="medio-vacio">🌄?</span></div>
+            <div class="medio-btns">
+              <label class="btn-mini-subir">↑<input type="file" id="proy-fondo" accept="image/*"></label>
+              <button type="button" id="quitar-fondo" class="btn-mini-quitar">✕</button>
+            </div>
           </div>
         </div>
       </div>
@@ -163,6 +173,12 @@
       </form>
     </section>
     <section id="panel-ajustes-activo" class="form-box" style="display:none;"></section>
+    <section id="panel-vendidos-proyecto" style="display:none;">
+      <div class="subtitulo-seccion">
+        <h2>✓ Vendidos del proyecto</h2>
+      </div>
+      <div id="grid-vendidos-proyecto" class="grid"></div>
+    </section>
     <main id="catalogo" class="grid"></main>
   </section>
 
@@ -193,10 +209,6 @@
     </form>
   </section>
 
-  <nav class="nav" id="nav-principal">
-    <a href="historial.html">✓ Vendidos</a>
-    <a href="respaldo.html">⇄ Copia</a>
-  </nav>
   <script src="js/db.js"></script>
   <script src="js/catalogo.js"></script>
 </body>
