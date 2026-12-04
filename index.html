@@ -8,8 +8,12 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="capa-fondo" class="capa-fondo"></div>
   <header class="barra">
-    <h1>Vitrina</h1>
+    <div>
+      <h1 id="titulo-proyecto">Vitrina</h1>
+      <select id="selector-proyecto" aria-label="Proyecto activo"></select>
+    </div>
     <input type="search" id="buscar" placeholder="Buscar...">
   </header>
   <main id="catalogo" class="grid"></main>
@@ -17,6 +21,7 @@
     <a href="index.html" class="activo">Vitrina</a>
     <a href="agregar.html">+ Foto</a>
     <a href="historial.html">Vendidos</a>
+    <a href="proyectos.html">Proyectos</a>
     <a href="respaldo.html">Copia</a>
   </nav>
   <script src="js/db.js"></script>

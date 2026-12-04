@@ -1,7 +1,9 @@
 async function cargarVendidos() {
+  const proy = await obtenerProyectoActivo();
+  await aplicarTemaProyecto(proy);
   const box = document.getElementById("vendidos");
   box.innerHTML = "";
-  const lista = (await listarProductos()).filter((p) => p.vendido);
+  const lista = (await listarProductos(proy.id)).filter((p) => p.vendido);
   lista.forEach((p) => {
     const card = document.createElement("article");
     card.className = "tarjeta vendida";

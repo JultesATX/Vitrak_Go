@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyectos y Temas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div id="capa-fondo" class="capa-fondo"></div>
+  <header class="barra">
+    <h1 id="titulo-proyecto">Proyectos</h1>
+  </header>
+  <main class="form-box">
+    <form id="form-proyecto">
+      <label>Nombre del proyecto o negocio<input type="text" id="proy-nombre" required></label>
+      <label>Esquema de color
+        <select id="proy-tema">
+          <option value="rosa">Rosa Salon</option>
+          <option value="azul">Azul Clasico</option>
+          <option value="esmeralda">Verde Esmeralda</option>
+          <option value="ambar">Ambar Calido</option>
+        </select>
+      </label>
+      <label class="btn-foto">
+        <span>Foto de fondo tematica (opcional)</span>
+        <input type="file" id="proy-fondo" accept="image/*">
+      </label>
+      <img id="previa-fondo" class="previa" alt="Fondo del proyecto">
+      <button type="button" id="quitar-fondo" class="btn-secundario">Quitar foto de fondo</button>
+      <button type="submit" class="btn">Crear proyecto y activar</button>
+    </form>
+
+    <section class="lista-proyectos">
+      <h2>Editar proyecto actual</h2>
+      <label>Cambiar color del proyecto actual
+        <select id="editar-tema">
+          <option value="rosa">Rosa Salon</option>
+          <option value="azul">Azul Clasico</option>
+          <option value="esmeralda">Verde Esmeralda</option>
+          <option value="ambar">Ambar Calido</option>
+        </select>
+      </label>
+      <label class="btn-foto">
+        <span>Cambiar foto de fondo del actual</span>
+        <input type="file" id="editar-fondo" accept="image/*">
+      </label>
+      <button type="button" id="quitar-fondo-actual" class="btn-secundario">Quitar fondo actual</button>
+      <p id="estado-proy"></p>
+    </section>
+  </main>
+  <nav class="nav">
+    <a href="index.html">Vitrina</a>
+    <a href="agregar.html">+ Foto</a>
+    <a href="historial.html">Vendidos</a>
+    <a href="proyectos.html" class="activo">Proyectos</a>
+    <a href="respaldo.html">Copia</a>
+  </nav>
+  <script src="js/db.js"></script>
+  <script src="js/proyectos.js"></script>
+</body>
+</html>

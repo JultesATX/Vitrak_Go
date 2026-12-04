@@ -1,4 +1,5 @@
 let datos = [];
+let proyectoActual = null;
 
 function render(filtro = "") {
   const box = document.getElementById("catalogo");
@@ -35,10 +36,31 @@ function render(filtro = "") {
     });
 }
 
+async function poblarSelector() {
+  const proyectos = await listarProyectos();
+  const sel = document.getElementById("selector-proyecto");
+  sel.innerHTML = "";
+  proyectos.forEach((pr) => {
+    const opt = document.createElement("option");
+    opt.value = pr.id;
+    opt.textContent = pr.nombre;
+    if (pr.id === proyectoActual.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
 async function cargar() {
-  datos = await listarProductos();
+  proyectoActual = await obtenerProyectoActivo();
+  await aplicarTemaProyecto(proyectoActual);
+  await poblarSelector();
+  datos = await listarProductos(proyectoActual.id);
   render(document.getElementById("buscar").value);
 }
+
+document.getElementById("selector-proyecto").addEventListener("change", async (e) => {
+  await cambiarProyectoActivo(e.target.value);
+  await cargar();
+});
 
 document.getElementById("buscar").addEventListener("input", (e) => render(e.target.value));
 cargar();

@@ -1,4 +1,5 @@
 let fotoLista = "";
+let proyectoActual = null;
 
 document.getElementById("foto").addEventListener("change", async (e) => {
   const file = e.target.files[0];
@@ -11,8 +12,9 @@ document.getElementById("foto").addEventListener("change", async (e) => {
 
 document.getElementById("form-prod").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!fotoLista) return;
+  if (!fotoLista || !proyectoActual) return;
   await agregarProducto({
+    proyectoId: proyectoActual.id,
     nombre: document.getElementById("nombre").value.trim(),
     precio: Number(document.getElementById("precio").value),
     cantidad: Number(document.getElementById("cantidad").value),
@@ -22,3 +24,8 @@ document.getElementById("form-prod").addEventListener("submit", async (e) => {
   });
   location.href = "index.html";
 });
+
+(async () => {
+  proyectoActual = await obtenerProyectoActivo();
+  await aplicarTemaProyecto(proyectoActual);
+})();
