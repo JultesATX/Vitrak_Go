@@ -1,0 +1,24 @@
+let fotoLista = "";
+
+document.getElementById("foto").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  fotoLista = await comprimirFoto(file);
+  const img = document.getElementById("previa");
+  img.src = fotoLista;
+  img.classList.add("visible");
+});
+
+document.getElementById("form-prod").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!fotoLista) return;
+  await agregarProducto({
+    nombre: document.getElementById("nombre").value.trim(),
+    precio: Number(document.getElementById("precio").value),
+    cantidad: Number(document.getElementById("cantidad").value),
+    figura: document.getElementById("figura").value,
+    foto: fotoLista,
+    vendido: false
+  });
+  location.href = "index.html";
+});

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuevo Producto</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Nuevo Producto</h1>
+  </header>
+  <main class="form-box">
+    <form id="form-prod">
+      <label class="btn-foto">
+        <span>Tomar o elegir foto</span>
+        <input type="file" id="foto" accept="image/*" capture="environment" required>
+      </label>
+      <img id="previa" class="previa" alt="Foto del producto">
+      <label>Nombre<input type="text" id="nombre" required></label>
+      <label>Precio<input type="number" id="precio" step="0.01" min="0" required></label>
+      <label>Cantidad<input type="number" id="cantidad" min="1" value="1" required></label>
+      <label>Figura guia
+        <select id="figura">
+          <option value="circulo">Circulo</option>
+          <option value="cuadro">Cuadro</option>
+          <option value="triangulo">Triangulo</option>
+          <option value="rombo">Rombo</option>
+        </select>
+      </label>
+      <button type="submit" class="btn">Guardar</button>
+    </form>
+  </main>
+  <nav class="nav">
+    <a href="index.html">Vitrina</a>
+    <a href="agregar.html" class="activo">+ Foto</a>
+    <a href="historial.html">Vendidos</a>
+    <a href="respaldo.html">Copia</a>
+  </nav>
+  <script src="js/db.js"></script>
+  <script src="js/agregar.js"></script>
+</body>
+</html>
