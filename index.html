@@ -15,12 +15,12 @@
       <h1 id="titulo-proyecto" data-fijo="1">🛍 Vitrina</h1>
       <button type="button" id="btn-nuevo-proy" class="btn">＋ Proyecto</button>
     </div>
-    <input type="search" id="buscar-proy" placeholder="🔍 Buscar proyecto...">
+    <input type="search" id="buscar-proy" placeholder="🔍 Buscar...">
   </header>
 
   <header class="barra" id="barra-proyecto" style="display:none;">
     <div class="barra-grupo">
-      <button type="button" id="btn-volver-albumes" class="btn-secundario">← Proyectos</button>
+      <button type="button" id="btn-volver-albumes" class="btn-secundario">← Vitrina</button>
       <div id="encabezado-marca-activa" class="marca-proyecto"></div>
     </div>
     <div class="barra-grupo">
@@ -71,10 +71,24 @@
         </select>
       </div>
 
+      <div class="bloque-visual-grupo">
+        <span class="etiqueta-mini">⬜ Fondo</span>
+        <div class="modo-pills" id="crear-fondo-modos">
+          <button type="button" data-fmodo="blanco" class="pill-btn">⬜ Blanco</button>
+          <button type="button" data-fmodo="color" class="pill-btn">🎨 Color</button>
+          <button type="button" data-fmodo="imagen" class="pill-btn">🌄 Imagen</button>
+        </div>
+        <select id="proy-tipo-fondo" class="oculto-select">
+          <option value="blanco">Blanco</option>
+          <option value="color">Color</option>
+          <option value="imagen">Imagen</option>
+        </select>
+      </div>
+
       <div class="medios-grid">
         <div class="medio-card">
-          <span class="medio-titulo">🖼 Logo</span>
-          <div class="medio-thumb-box" id="crear-thumb-logo"><span class="medio-vacio">—</span></div>
+          <span class="medio-titulo">🖼 Perfil</span>
+          <div class="medio-thumb-box" id="crear-thumb-logo"><span class="medio-vacio">🖼?</span></div>
           <div class="medio-btns">
             <label class="btn-mini-subir">↑<input type="file" id="proy-logo" accept="image/*"></label>
             <button type="button" id="quitar-logo" class="btn-mini-quitar">✕</button>
@@ -82,7 +96,7 @@
         </div>
         <div class="medio-card">
           <span class="medio-titulo">🏞 Banner</span>
-          <div class="medio-thumb-box" id="crear-thumb-banner"><span class="medio-vacio">—</span></div>
+          <div class="medio-thumb-box" id="crear-thumb-banner"><span class="medio-vacio">🏞?</span></div>
           <div class="medio-btns">
             <label class="btn-mini-subir">↑<input type="file" id="proy-banner" accept="image/*"></label>
             <button type="button" id="quitar-banner" class="btn-mini-quitar">✕</button>
@@ -90,7 +104,7 @@
         </div>
         <div class="medio-card">
           <span class="medio-titulo">🌄 Fondo</span>
-          <div class="medio-thumb-box" id="crear-thumb-fondo"><span class="medio-vacio">—</span></div>
+          <div class="medio-thumb-box" id="crear-thumb-fondo"><span class="medio-vacio">🌄?</span></div>
           <div class="medio-btns">
             <label class="btn-mini-subir">↑<input type="file" id="proy-fondo" accept="image/*"></label>
             <button type="button" id="quitar-fondo" class="btn-mini-quitar">✕</button>

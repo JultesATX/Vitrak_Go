@@ -40,7 +40,7 @@ function aplicarVariablesRgbEnElemento(el, rgbObj) {
   const g = clampRgb(rgbObj && rgbObj.g);
   const b = clampRgb(rgbObj && rgbObj.b);
   el.style.setProperty("--bg", mezclarConBlanco(r, g, b, 0.93));
-  el.style.setProperty("--card", "rgba(255, 255, 255, 0.96)");
+  el.style.setProperty("--card", "#ffffff");
   el.style.setProperty("--txt", "#0f172a");
   el.style.setProperty("--muted", "#475569");
   el.style.setProperty("--accent", `rgb(${r}, ${g}, ${b})`);
@@ -55,6 +55,42 @@ function aplicarVariablesRgbEnElemento(el, rgbObj) {
 function limpiarVariablesRgbEnElemento(el) {
   ["--bg", "--card", "--txt", "--muted", "--accent", "--accent-grad", "--accent-border", "--chip-bg", "--chip-txt", "--line", "--nav-active"]
     .forEach((prop) => el.style.removeProperty(prop));
+}
+
+function aplicarEstiloProyectoEnDocumento(proy) {
+  if (!proy) {
+    document.body.dataset.tema = "neutro";
+    document.body.dataset.fondoModo = "blanco";
+    limpiarVariablesRgbEnElemento(document.body);
+    const capa = document.getElementById("capa-fondo");
+    if (capa) {
+      capa.style.backgroundImage = "";
+      capa.classList.remove("activa");
+    }
+    return;
+  }
+
+  const tema = proy.tema || "neutro";
+  const fondoModo = proy.tipoFondo || (proy.fondo ? "imagen" : "blanco");
+  document.body.dataset.tema = tema;
+  document.body.dataset.fondoModo = fondoModo;
+
+  if (tema === "rgb" && proy.rgb) {
+    aplicarVariablesRgbEnElemento(document.body, proy.rgb);
+  } else {
+    limpiarVariablesRgbEnElemento(document.body);
+  }
+
+  const capa = document.getElementById("capa-fondo");
+  if (capa) {
+    if (fondoModo === "imagen" && proy.fondo) {
+      capa.style.backgroundImage = `url("${proy.fondo}")`;
+      capa.classList.add("activa");
+    } else {
+      capa.style.backgroundImage = "";
+      capa.classList.remove("activa");
+    }
+  }
 }
 
 function normalizarTexto(texto) {
@@ -182,9 +218,7 @@ async function escribirAjuste(clave, valor) {
 
 async function obtenerProyectoActivo() {
   const proyectos = await listarProyectos();
-  if (proyectos.length === 0) {
-    return null;
-  }
+  if (proyectos.length === 0) return null;
   const activoId = await leerAjuste("proyectoActivoId");
   const actual = proyectos.find((p) => p.id === activoId) || proyectos[0];
   if (actual.id !== activoId) {
@@ -205,7 +239,8 @@ function renderMarcaEnContenedor(contenedor, proy) {
   if (tieneLogo && (modo === "solo-logo" || modo === "logo-y-nombre")) {
     const img = document.createElement("img");
     img.src = proy.logo;
-    img.alt = proy.nombre || "Logo";
+    img.alt = proy.nombre || "Perfil";
+    img.className = "logo-marca";
     contenedor.appendChild(img);
   }
 
@@ -216,125 +251,17 @@ function renderMarcaEnContenedor(contenedor, proy) {
   }
 }
 
-function renderizarBannerPerfil(proy, onToggleAjustes) {
-  const bannerWrap = document.getElementById("banner-proyecto");
-  if (!bannerWrap) return;
-
-  if (!proy) {
-    bannerWrap.classList.remove("visible");
-    bannerWrap.innerHTML = "";
-    return;
-  }
-
-  bannerWrap.innerHTML = "";
-  const caja = document.createElement("div");
-  caja.className = "banner-proyecto-caja";
-
-  if (proy.banner) {
-    const portada = document.createElement("img");
-    portada.src = proy.banner;
-    portada.alt = `Portada de ${proy.nombre}`;
-    portada.className = "banner-portada";
-    caja.appendChild(portada);
-  }
-
-  const pie = document.createElement("div");
-  pie.className = "banner-pie";
-
-  const identidad = document.createElement("div");
-  identidad.className = "banner-identidad";
-
-  if (proy.logo) {
-    const avatar = document.createElement("img");
-    avatar.src = proy.logo;
-    avatar.alt = proy.nombre;
-    avatar.className = "banner-avatar";
-    identidad.appendChild(avatar);
-  }
-
-  const detalles = document.createElement("div");
-  detalles.className = "banner-detalles";
-
-  const nombreEl = document.createElement("strong");
-  nombreEl.className = "banner-nombre";
-  nombreEl.textContent = proy.nombre || "";
-  detalles.appendChild(nombreEl);
-
-  if (proy.descripcion) {
-    const descEl = document.createElement("p");
-    descEl.className = "banner-desc";
-    descEl.textContent = proy.descripcion;
-    detalles.appendChild(descEl);
-  }
-
-  identidad.appendChild(detalles);
-  pie.appendChild(identidad);
-
-  if (typeof onToggleAjustes === "function") {
-    const btnAjustes = document.createElement("button");
-    btnAjustes.type = "button";
-    btnAjustes.className = "btn-tuerca";
-    btnAjustes.textContent = "⚙ Ajustes";
-    btnAjustes.addEventListener("click", onToggleAjustes);
-    pie.appendChild(btnAjustes);
-  }
-
-  caja.appendChild(pie);
-  bannerWrap.appendChild(caja);
-  bannerWrap.classList.add("visible");
-}
-
-async function aplicarTemaProyecto(proy, onToggleAjustes = null) {
-  const tema = proy && proy.tema ? proy.tema : "neutro";
-  document.body.dataset.tema = tema;
-  if (tema === "rgb" && proy && proy.rgb) {
-    aplicarVariablesRgbEnElemento(document.body, proy.rgb);
-  } else {
-    limpiarVariablesRgbEnElemento(document.body);
-  }
-
+async function aplicarTemaProyecto(proy) {
+  aplicarEstiloProyectoEnDocumento(proy);
   const titulos = document.querySelectorAll("#titulo-proyecto");
   titulos.forEach((el) => {
     if (el.dataset.fijo === "1") {
       el.textContent = el.dataset.textoBase || el.textContent;
       return;
     }
-    if (!el.dataset.textoBase) {
-      el.dataset.textoBase = el.textContent;
-    }
-    const existenteLogo = el.parentElement.querySelector(".logo-marca");
-    if (existenteLogo) existenteLogo.remove();
-
-    if (!proy) {
-      el.textContent = el.dataset.textoBase;
-      return;
-    }
-
-    const modo = proy.modoMarca || (proy.logo ? "solo-logo" : "solo-nombre");
-    if (proy.logo && (modo === "solo-logo" || modo === "logo-y-nombre")) {
-      const img = document.createElement("img");
-      img.src = proy.logo;
-      img.alt = proy.nombre;
-      img.className = "logo-marca";
-      el.parentElement.insertBefore(img, el);
-      el.textContent = modo === "solo-logo" ? "" : proy.nombre;
-    } else {
-      el.textContent = proy.nombre;
-    }
+    if (!el.dataset.textoBase) el.dataset.textoBase = el.textContent;
+    el.textContent = proy ? proy.nombre : el.dataset.textoBase;
   });
-
-  renderizarBannerPerfil(proy, onToggleAjustes);
-
-  const capa = document.getElementById("capa-fondo");
-  if (capa) {
-    if (proy && proy.fondo) {
-      capa.style.backgroundImage = `url("${proy.fondo}")`;
-      capa.classList.add("activa");
-    } else {
-      capa.style.backgroundImage = "";
-      capa.classList.remove("activa");
-    }
-  }
 }
 
 async function listarProductos(proyectoId = null) {

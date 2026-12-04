@@ -24,7 +24,13 @@ const MODOS_VISUALES = [
   ["solo-nombre", "Aa Nombre"]
 ];
 
-function actualizarThumb(boxId, src) {
+const FONDOS_VISUALES = [
+  ["blanco", "⬜ Blanco"],
+  ["color", "🎨 Color"],
+  ["imagen", "🌄 Imagen"]
+];
+
+function actualizarThumb(boxId, src, simboloVacio) {
   const box = document.getElementById(boxId);
   if (!box) return;
   box.innerHTML = "";
@@ -36,7 +42,7 @@ function actualizarThumb(boxId, src) {
   } else {
     const span = document.createElement("span");
     span.className = "medio-vacio";
-    span.textContent = "—";
+    span.textContent = simboloVacio;
     box.appendChild(span);
   }
 }
@@ -61,13 +67,14 @@ function montarSwatches(contId, selectEl, onCambio) {
   });
 }
 
-function montarPillsModo(contId, selectEl, onCambio) {
+function montarPills(contId, lista, selectEl, attrData, onCambio) {
   const cont = document.getElementById(contId);
   cont.innerHTML = "";
-  MODOS_VISUALES.forEach(([val, etq]) => {
+  lista.forEach(([val, etq]) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "pill-btn";
+    btn.dataset[attrData] = val;
     btn.textContent = etq;
     if (selectEl.value === val) btn.classList.add("activa");
     btn.addEventListener("click", () => {
@@ -86,7 +93,8 @@ function abrirPanelCrearProyecto(forzarAbrir = false) {
   sec.style.display = abrir ? "flex" : "none";
   if (abrir) {
     montarSwatches("crear-swatches", document.getElementById("proy-tema"), actualizarVistaPreviaCrear);
-    montarPillsModo("crear-modos", document.getElementById("proy-modo-marca"), actualizarVistaPreviaCrear);
+    montarPills("crear-modos", MODOS_VISUALES, document.getElementById("proy-modo-marca"), "modo", actualizarVistaPreviaCrear);
+    montarPills("crear-fondo-modos", FONDOS_VISUALES, document.getElementById("proy-tipo-fondo"), "fmodo", actualizarVistaPreviaCrear);
     actualizarVistaPreviaCrear();
   }
 }
@@ -128,14 +136,20 @@ function actualizarVistaPreviaCrear() {
   const desc = document.getElementById("proy-desc").value.trim() || "Descripcion";
   const tema = document.getElementById("proy-tema").value;
   const modoMarca = document.getElementById("proy-modo-marca").value;
+  const tipoFondo = document.getElementById("proy-tipo-fondo").value;
   const rgb = obtenerRgbCrear();
 
   document.getElementById("box-rgb-crear").style.display = tema === "rgb" ? "block" : "none";
   caja.dataset.tema = tema;
-  if (tema === "rgb") {
+  if (tipoFondo === "blanco") {
+    limpiarVariablesRgbEnElemento(caja);
+    caja.style.background = "#ffffff";
+  } else if (tema === "rgb") {
     aplicarVariablesRgbEnElemento(caja, rgb);
+    caja.style.background = "";
   } else {
     limpiarVariablesRgbEnElemento(caja);
+    caja.style.background = "";
   }
 
   caja.querySelector(".minivista-banner").style.backgroundImage = nuevoBanner ? `url("${nuevoBanner}")` : "";
@@ -149,9 +163,9 @@ function actualizarVistaPreviaCrear() {
   }
   renderMarcaEnContenedor(caja.querySelector(".minivista-marca"), { nombre, logo: nuevoLogo, modoMarca });
   caja.querySelector(".minivista-desc").textContent = desc;
-  actualizarThumb("crear-thumb-logo", nuevoLogo);
-  actualizarThumb("crear-thumb-banner", nuevoBanner);
-  actualizarThumb("crear-thumb-fondo", nuevoFondo);
+  actualizarThumb("crear-thumb-logo", nuevoLogo, "🖼?");
+  actualizarThumb("crear-thumb-banner", nuevoBanner, "🏞?");
+  actualizarThumb("crear-thumb-fondo", nuevoFondo, "🌄?");
 }
 
 function renderEncabezadoMarcaActiva(proy) {
@@ -168,27 +182,40 @@ function renderBannerPaginaProyecto(proy) {
   const caja = document.createElement("div");
   caja.className = "banner-proyecto-caja";
 
+  const portadaBox = document.createElement("div");
+  portadaBox.className = "banner-portada-box";
   if (proy.banner) {
     const portada = document.createElement("img");
     portada.src = proy.banner;
     portada.alt = proy.nombre;
     portada.className = "banner-portada";
-    caja.appendChild(portada);
+    portadaBox.appendChild(portada);
+  } else {
+    const vacio = document.createElement("span");
+    vacio.className = "banner-portada-vacia";
+    vacio.textContent = "🏞";
+    portadaBox.appendChild(vacio);
   }
+  caja.appendChild(portadaBox);
 
   const pie = document.createElement("div");
   pie.className = "banner-pie";
 
-  const identidad = document.createElement("div");
-  identidad.className = "banner-identidad";
-
+  const avBox = document.createElement("div");
+  avBox.className = "banner-avatar-box";
   if (proy.logo) {
     const av = document.createElement("img");
     av.src = proy.logo;
     av.alt = proy.nombre;
     av.className = "banner-avatar";
-    identidad.appendChild(av);
+    avBox.appendChild(av);
+  } else {
+    const avVacio = document.createElement("span");
+    avVacio.className = "banner-avatar-vacio";
+    avVacio.textContent = "🖼?";
+    avBox.appendChild(avVacio);
   }
+  pie.appendChild(avBox);
 
   const detalles = document.createElement("div");
   detalles.className = "banner-detalles";
@@ -204,8 +231,7 @@ function renderBannerPaginaProyecto(proy) {
     detalles.appendChild(desc);
   }
 
-  identidad.appendChild(detalles);
-  pie.appendChild(identidad);
+  pie.appendChild(detalles);
   caja.appendChild(pie);
   wrap.appendChild(caja);
 }
@@ -309,10 +335,29 @@ function renderPanelAjustesActivo() {
   pillsEdit.className = "modo-pills";
   grupoModo.append(etqModo, pillsEdit, selModo);
 
+  const selFondo = document.createElement("select");
+  selFondo.className = "oculto-select";
+  FONDOS_VISUALES.forEach(([val]) => {
+    const opt = document.createElement("option");
+    opt.value = val;
+    const fAct = proyectoActual.tipoFondo || (proyectoActual.fondo ? "imagen" : "blanco");
+    if (fAct === val) opt.selected = true;
+    selFondo.appendChild(opt);
+  });
+
+  const grupoFondo = document.createElement("div");
+  grupoFondo.className = "bloque-visual-grupo";
+  const etqFondo = document.createElement("span");
+  etqFondo.className = "etiqueta-mini";
+  etqFondo.textContent = "⬜ Fondo";
+  const pillsFondo = document.createElement("div");
+  pillsFondo.className = "modo-pills";
+  grupoFondo.append(etqFondo, pillsFondo, selFondo);
+
   const mediosGrid = document.createElement("div");
   mediosGrid.className = "medios-grid";
 
-  const crearTarjetaMedio = (titulo, srcInicial, onSubir, onQuitar) => {
+  const crearTarjetaMedio = (titulo, simboloVacio, srcInicial, onSubir, onQuitar) => {
     const card = document.createElement("div");
     card.className = "medio-card";
     const t = document.createElement("span");
@@ -330,7 +375,7 @@ function renderPanelAjustesActivo() {
       } else {
         const s = document.createElement("span");
         s.className = "medio-vacio";
-        s.textContent = "—";
+        s.textContent = simboloVacio;
         thumb.appendChild(s);
       }
     };
@@ -368,7 +413,7 @@ function renderPanelAjustesActivo() {
   };
 
   mediosGrid.append(
-    crearTarjetaMedio("🖼 Logo", borradorLogo, async (f) => {
+    crearTarjetaMedio("🖼 Perfil", "🖼?", borradorLogo, async (f) => {
       borradorLogo = await comprimirFoto(f, 360, 0.85);
       if (selModo.value === "solo-nombre") {
         selModo.value = "solo-logo";
@@ -380,17 +425,21 @@ function renderPanelAjustesActivo() {
       selModo.value = "solo-nombre";
       pillsEdit.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 2));
     }),
-    crearTarjetaMedio("🏞 Banner", borradorBanner, async (f) => {
+    crearTarjetaMedio("🏞 Banner", "🏞?", borradorBanner, async (f) => {
       borradorBanner = await comprimirFoto(f, 960, 0.76);
       return borradorBanner;
     }, () => {
       borradorBanner = "";
     }),
-    crearTarjetaMedio("🌄 Fondo", borradorFondo, async (f) => {
+    crearTarjetaMedio("🌄 Fondo", "🌄?", borradorFondo, async (f) => {
       borradorFondo = await comprimirFoto(f, 900, 0.72);
+      selFondo.value = "imagen";
+      pillsFondo.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 2));
       return borradorFondo;
     }, () => {
       borradorFondo = "";
+      selFondo.value = "blanco";
+      pillsFondo.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 0));
     })
   );
 
@@ -424,6 +473,20 @@ function renderPanelAjustesActivo() {
     pillsEdit.appendChild(btn);
   });
 
+  FONDOS_VISUALES.forEach(([val, etq]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pill-btn";
+    btn.textContent = etq;
+    if (selFondo.value === val) btn.classList.add("activa");
+    btn.addEventListener("click", () => {
+      selFondo.value = val;
+      pillsFondo.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("activa"));
+      btn.classList.add("activa");
+    });
+    pillsFondo.appendChild(btn);
+  });
+
   picker.addEventListener("input", () => {
     const rgb = hexToRgb(picker.value);
     cR.i.value = rgb.r;
@@ -454,6 +517,7 @@ function renderPanelAjustesActivo() {
       tema: selTema.value,
       rgb: { r: clampRgb(cR.i.value), g: clampRgb(cG.i.value), b: clampRgb(cB.i.value) },
       modoMarca: selModo.value,
+      tipoFondo: selFondo.value,
       logo: borradorLogo,
       banner: borradorBanner,
       fondo: borradorFondo
@@ -478,6 +542,7 @@ function renderPanelAjustesActivo() {
       rgb: proyectoActual.rgb || { r: 219, g: 39, b: 119 },
       logo: proyectoActual.logo || "",
       modoMarca: proyectoActual.modoMarca || (proyectoActual.logo ? "solo-logo" : "solo-nombre"),
+      tipoFondo: proyectoActual.tipoFondo || (proyectoActual.fondo ? "imagen" : "blanco"),
       banner: proyectoActual.banner || "",
       fondo: proyectoActual.fondo || ""
     });
@@ -522,17 +587,13 @@ function renderPanelAjustesActivo() {
     if (!confirm(`¿Confirmar borrar "${proyectoActual.nombre}"?`)) return;
     await borrarProyectoYProductos(proyectoActual.id);
     const restantes = await listarProyectos();
-    if (restantes.length > 0) {
-      await cambiarProyectoActivo(restantes[0].id);
-    } else {
-      await cambiarProyectoActivo(null);
-    }
+    await cambiarProyectoActivo(restantes.length > 0 ? restantes[0].id : null);
     dentroDeProyecto = false;
     ajustesAbiertos = false;
     await cargar();
   });
 
-  panel.append(inpNombre, inpDesc, grupoColor, rgbBox, grupoModo, mediosGrid, btnGuardar, filaAcc, btnBorrar);
+  panel.append(inpNombre, inpDesc, grupoColor, rgbBox, grupoModo, grupoFondo, mediosGrid, btnGuardar, filaAcc, btnBorrar);
   cont.appendChild(panel);
 }
 
@@ -553,33 +614,29 @@ function renderAlbumes(filtro = "") {
       await cargar();
     });
 
-    if (proy.banner) {
-      const imgBanner = document.createElement("img");
-      imgBanner.src = proy.banner;
-      imgBanner.alt = proy.nombre;
-      imgBanner.className = "album-portada";
-      card.appendChild(imgBanner);
+    const heroWrap = document.createElement("div");
+    heroWrap.className = "album-hero-wrap";
+    if (proy.logo) {
+      const heroImg = document.createElement("img");
+      heroImg.src = proy.logo;
+      heroImg.alt = proy.nombre;
+      heroImg.className = "album-hero-img";
+      heroWrap.appendChild(heroImg);
+    } else {
+      const heroVacio = document.createElement("div");
+      heroVacio.className = "album-hero-vacio";
+      heroVacio.innerHTML = "<span>🖼</span><small>?</small>";
+      heroWrap.appendChild(heroVacio);
     }
+    card.appendChild(heroWrap);
 
     const cuerpo = document.createElement("div");
     cuerpo.className = "album-cuerpo";
 
-    const cab = document.createElement("div");
-    cab.className = "album-cabecera";
-
-    if (proy.logo) {
-      const av = document.createElement("img");
-      av.src = proy.logo;
-      av.alt = proy.nombre;
-      av.className = "album-avatar";
-      cab.appendChild(av);
-    }
-
     const titulo = document.createElement("h3");
     titulo.className = "album-titulo";
     titulo.textContent = proy.nombre;
-    cab.appendChild(titulo);
-    cuerpo.appendChild(cab);
+    cuerpo.appendChild(titulo);
 
     if (proy.descripcion) {
       const desc = document.createElement("p");
@@ -608,7 +665,7 @@ function crearElementoVisual(prod) {
   }
   const box = document.createElement("div");
   box.className = "sin-foto-box";
-  box.textContent = "📷 —";
+  box.textContent = "🖼?";
   return box;
 }
 
@@ -795,13 +852,7 @@ async function cargar() {
   const vistaProyecto = document.getElementById("vista-proyecto");
 
   if (!dentroDeProyecto || !proyectoActual) {
-    document.body.dataset.tema = "neutro";
-    limpiarVariablesRgbEnElemento(document.body);
-    const capa = document.getElementById("capa-fondo");
-    if (capa) {
-      capa.style.backgroundImage = "";
-      capa.classList.remove("activa");
-    }
+    aplicarEstiloProyectoEnDocumento(null);
     barraAlbumes.style.display = "flex";
     barraProyecto.style.display = "none";
     gridAlbumes.style.display = "grid";
@@ -815,25 +866,7 @@ async function cargar() {
   gridAlbumes.style.display = "none";
   vistaProyecto.style.display = "block";
 
-  const tema = proyectoActual.tema || "neutro";
-  document.body.dataset.tema = tema;
-  if (tema === "rgb" && proyectoActual.rgb) {
-    aplicarVariablesRgbEnElemento(document.body, proyectoActual.rgb);
-  } else {
-    limpiarVariablesRgbEnElemento(document.body);
-  }
-
-  const capa = document.getElementById("capa-fondo");
-  if (capa) {
-    if (proyectoActual.fondo) {
-      capa.style.backgroundImage = `url("${proyectoActual.fondo}")`;
-      capa.classList.add("activa");
-    } else {
-      capa.style.backgroundImage = "";
-      capa.classList.remove("activa");
-    }
-  }
-
+  aplicarEstiloProyectoEnDocumento(proyectoActual);
   renderEncabezadoMarcaActiva(proyectoActual);
   renderBannerPaginaProyecto(proyectoActual);
   renderPanelAjustesActivo();
@@ -857,7 +890,7 @@ document.getElementById("btn-tuerca-activa").addEventListener("click", () => {
   renderPanelAjustesActivo();
 });
 
-["proy-nombre", "proy-desc", "proy-tema", "proy-modo-marca"].forEach((id) => {
+["proy-nombre", "proy-desc", "proy-tema", "proy-modo-marca", "proy-tipo-fondo"].forEach((id) => {
   document.getElementById(id).addEventListener("input", actualizarVistaPreviaCrear);
   document.getElementById(id).addEventListener("change", actualizarVistaPreviaCrear);
 });
@@ -895,11 +928,15 @@ document.getElementById("proy-fondo").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   nuevoFondo = await comprimirFoto(f, 900, 0.72);
+  document.getElementById("proy-tipo-fondo").value = "imagen";
+  document.querySelectorAll("#crear-fondo-modos .pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 2));
   actualizarVistaPreviaCrear();
 });
 document.getElementById("quitar-fondo").addEventListener("click", () => {
   nuevoFondo = "";
   document.getElementById("proy-fondo").value = "";
+  document.getElementById("proy-tipo-fondo").value = "blanco";
+  document.querySelectorAll("#crear-fondo-modos .pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 0));
   actualizarVistaPreviaCrear();
 });
 
@@ -914,6 +951,7 @@ document.getElementById("form-proyecto").addEventListener("submit", async (e) =>
     rgb: obtenerRgbCrear(),
     logo: nuevoLogo,
     modoMarca: document.getElementById("proy-modo-marca").value,
+    tipoFondo: document.getElementById("proy-tipo-fondo").value,
     banner: nuevoBanner,
     fondo: nuevoFondo
   });
