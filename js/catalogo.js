@@ -4,11 +4,13 @@ let proyectoActual = null;
 let dentroDeProyecto = false;
 let editandoProd = null;
 let editFotoActual = "";
+let fbBorradorLogo = "";
+let fbBorradorBanner = "";
+let fbBorradorFondo = "";
 let nuevoProdFoto = "";
 let nuevoLogo = "";
 let nuevoBanner = "";
 let nuevoFondo = "";
-let ajustesAbiertos = false;
 let agregarProdAbierto = false;
 let vendidosAbierto = false;
 
@@ -19,12 +21,6 @@ const TEMAS_VISUALES = [
   ["esmeralda", "#059669", ""],
   ["ambar", "#d97706", ""],
   ["rgb", "linear-gradient(135deg,#ef4444,#22c55e,#3b82f6)", "RGB"]
-];
-
-const MODOS_VISUALES = [
-  ["solo-logo", "🖼 Logo"],
-  ["logo-y-nombre", "🖼 + Aa"],
-  ["solo-nombre", "Aa Nombre"]
 ];
 
 const FONDOS_VISUALES = [
@@ -52,6 +48,7 @@ function actualizarThumb(boxId, src, simboloVacio) {
 
 function montarSwatches(contId, selectEl, onCambio) {
   const cont = document.getElementById(contId);
+  if (!cont || !selectEl) return;
   cont.innerHTML = "";
   TEMAS_VISUALES.forEach(([val, bg, etq]) => {
     const btn = document.createElement("button");
@@ -72,6 +69,7 @@ function montarSwatches(contId, selectEl, onCambio) {
 
 function montarPills(contId, lista, selectEl, attrData, onCambio) {
   const cont = document.getElementById(contId);
+  if (!cont || !selectEl) return;
   cont.innerHTML = "";
   lista.forEach(([val, etq]) => {
     const btn = document.createElement("button");
@@ -92,11 +90,11 @@ function montarPills(contId, lista, selectEl, attrData, onCambio) {
 
 function abrirPanelCrearProyecto(forzarAbrir = false) {
   const sec = document.getElementById("panel-crear-proy");
+  if (!sec) return;
   const abrir = forzarAbrir ? true : sec.style.display === "none";
   sec.style.display = abrir ? "flex" : "none";
   if (abrir) {
     montarSwatches("crear-swatches", document.getElementById("proy-tema"), actualizarVistaPreviaCrear);
-    montarPills("crear-modos", MODOS_VISUALES, document.getElementById("proy-modo-marca"), "modo", actualizarVistaPreviaCrear);
     montarPills("crear-fondo-modos", FONDOS_VISUALES, document.getElementById("proy-tipo-fondo"), "fmodo", actualizarVistaPreviaCrear);
     actualizarVistaPreviaCrear();
   }
@@ -118,7 +116,6 @@ function sincronizarPanelesProyecto() {
   if (btnVend) {
     btnVend.className = vendidosAbierto ? "btn" : "btn-secundario";
   }
-  renderPanelAjustesActivo();
 }
 
 function obtenerRgbCrear() {
@@ -157,7 +154,6 @@ function actualizarVistaPreviaCrear() {
   const nombre = document.getElementById("proy-nombre").value.trim() || "Proyecto";
   const desc = document.getElementById("proy-desc").value.trim() || "Descripcion";
   const tema = document.getElementById("proy-tema").value;
-  const modoMarca = document.getElementById("proy-modo-marca").value;
   const tipoFondo = document.getElementById("proy-tipo-fondo").value;
   const rgb = obtenerRgbCrear();
 
@@ -183,7 +179,11 @@ function actualizarVistaPreviaCrear() {
     av.alt = nombre;
     avatarWrap.appendChild(av);
   }
-  renderMarcaEnContenedor(caja.querySelector(".minivista-marca"), { nombre, logo: nuevoLogo, modoMarca });
+  renderMarcaEnContenedor(caja.querySelector(".minivista-marca"), {
+    nombre,
+    logo: nuevoLogo,
+    modoMarca: nuevoLogo ? "logo-y-nombre" : "solo-nombre"
+  });
   caja.querySelector(".minivista-desc").textContent = desc;
   actualizarThumb("crear-thumb-logo", nuevoLogo, "🖼?");
   actualizarThumb("crear-thumb-banner", nuevoBanner, "🏞?");
@@ -193,11 +193,15 @@ function actualizarVistaPreviaCrear() {
 function renderEncabezadoMarcaActiva(proy) {
   const cont = document.getElementById("encabezado-marca-activa");
   if (!cont || !proy) return;
-  renderMarcaEnContenedor(cont, proy);
+  renderMarcaEnContenedor(cont, {
+    ...proy,
+    modoMarca: proy.logo ? "logo-y-nombre" : "solo-nombre"
+  });
 }
 
 function renderBannerPaginaProyecto(proy) {
   const wrap = document.getElementById("banner-proyecto");
+  if (!wrap) return;
   wrap.innerHTML = "";
   if (!proy) return;
 
@@ -253,374 +257,33 @@ function renderBannerPaginaProyecto(proy) {
     detalles.appendChild(desc);
   }
 
+  const meta = document.createElement("div");
+  meta.className = "banner-meta";
+  const rubros = ["carpinteria", "mueble", "madera", "salon", "belleza", "taller", "tienda"];
+  const textoBase = `${proy.nombre || ""} ${proy.descripcion || ""}`.toLowerCase();
+  const rubroDetectado = rubros.find((r) => textoBase.includes(r));
+  if (rubroDetectado) {
+    const spRubro = document.createElement("span");
+    spRubro.textContent = `▪ ${rubroDetectado.charAt(0).toUpperCase() + rubroDetectado.slice(1)}`;
+    meta.appendChild(spRubro);
+  }
+  if (proy.ubicacion) {
+    const spUbi = document.createElement("span");
+    spUbi.textContent = `📍 ${proy.ubicacion}`;
+    meta.appendChild(spUbi);
+  }
+  if (meta.childNodes.length > 0) {
+    detalles.appendChild(meta);
+  }
+
   repisa.appendChild(detalles);
   caja.appendChild(repisa);
   wrap.appendChild(caja);
 }
 
-function renderPanelAjustesActivo() {
-  const cont = document.getElementById("panel-ajustes-activo");
-  if (!proyectoActual || !ajustesAbiertos) {
-    cont.style.display = "none";
-    cont.innerHTML = "";
-    return;
-  }
-
-  cont.style.display = "flex";
-  cont.innerHTML = "";
-
-  const panel = document.createElement("div");
-  panel.className = "panel";
-
-  const h2 = document.createElement("h2");
-  h2.textContent = `⚙ ${proyectoActual.nombre}`;
-  panel.appendChild(h2);
-
-  let borradorLogo = proyectoActual.logo || "";
-  let borradorBanner = proyectoActual.banner || "";
-  let borradorFondo = proyectoActual.fondo || "";
-
-  const grupoDatos = document.createElement("div");
-  grupoDatos.className = "bloque-visual-grupo";
-  const etqDatos = document.createElement("span");
-  etqDatos.className = "etiqueta-mini";
-  etqDatos.textContent = "Datos";
-
-  const inpNombre = document.createElement("input");
-  inpNombre.type = "text";
-  inpNombre.placeholder = "Nombre";
-  inpNombre.value = proyectoActual.nombre || "";
-
-  const inpDesc = document.createElement("input");
-  inpDesc.type = "text";
-  inpDesc.placeholder = "Descripcion corta";
-  inpDesc.value = proyectoActual.descripcion || "";
-  grupoDatos.append(etqDatos, inpNombre, inpDesc);
-
-  const selTema = document.createElement("select");
-  selTema.className = "oculto-select";
-  TEMAS_VISUALES.forEach(([val]) => {
-    const opt = document.createElement("option");
-    opt.value = val;
-    if ((proyectoActual.tema || "neutro") === val) opt.selected = true;
-    selTema.appendChild(opt);
-  });
-
-  const grupoColor = document.createElement("div");
-  grupoColor.className = "bloque-visual-grupo";
-  const etqColor = document.createElement("span");
-  etqColor.className = "etiqueta-mini";
-  etqColor.textContent = "🎨 Color";
-  const swatchesEdit = document.createElement("div");
-  swatchesEdit.className = "swatches-fila";
-  grupoColor.append(etqColor, swatchesEdit, selTema);
-
-  const rgbInit = proyectoActual.rgb || { r: 219, g: 39, b: 119 };
-  const rgbBox = document.createElement("div");
-  rgbBox.className = "rgb-box";
-  rgbBox.style.display = (proyectoActual.tema || "neutro") === "rgb" ? "block" : "none";
-
-  const rgbInputs = document.createElement("div");
-  rgbInputs.className = "rgb-inputs";
-  const mkCanal = (etq, val) => {
-    const l = document.createElement("label");
-    l.textContent = etq;
-    const i = document.createElement("input");
-    i.type = "number";
-    i.min = "0";
-    i.max = "255";
-    i.value = clampRgb(val);
-    l.appendChild(i);
-    return { l, i };
-  };
-  const cR = mkCanal("R", rgbInit.r);
-  const cG = mkCanal("G", rgbInit.g);
-  const cB = mkCanal("B", rgbInit.b);
-  const lPick = document.createElement("label");
-  lPick.textContent = "🎨";
-  const picker = document.createElement("input");
-  picker.type = "color";
-  picker.value = rgbToHex(rgbInit.r, rgbInit.g, rgbInit.b);
-  lPick.appendChild(picker);
-  rgbInputs.append(cR.l, cG.l, cB.l, lPick);
-  rgbBox.appendChild(rgbInputs);
-
-  const selModo = document.createElement("select");
-  selModo.className = "oculto-select";
-  MODOS_VISUALES.forEach(([val]) => {
-    const opt = document.createElement("option");
-    opt.value = val;
-    const modAct = proyectoActual.modoMarca || (proyectoActual.logo ? "solo-logo" : "solo-nombre");
-    if (modAct === val) opt.selected = true;
-    selModo.appendChild(opt);
-  });
-
-  const grupoModo = document.createElement("div");
-  grupoModo.className = "bloque-visual-grupo";
-  const etqModo = document.createElement("span");
-  etqModo.className = "etiqueta-mini";
-  etqModo.textContent = "🏷 Encabezado";
-  const pillsEdit = document.createElement("div");
-  pillsEdit.className = "modo-pills";
-  grupoModo.append(etqModo, pillsEdit, selModo);
-
-  const selFondo = document.createElement("select");
-  selFondo.className = "oculto-select";
-  FONDOS_VISUALES.forEach(([val]) => {
-    const opt = document.createElement("option");
-    opt.value = val;
-    const fAct = proyectoActual.tipoFondo || (proyectoActual.fondo ? "imagen" : "blanco");
-    if (fAct === val) opt.selected = true;
-    selFondo.appendChild(opt);
-  });
-
-  const grupoFondo = document.createElement("div");
-  grupoFondo.className = "bloque-visual-grupo";
-  const etqFondo = document.createElement("span");
-  etqFondo.className = "etiqueta-mini";
-  etqFondo.textContent = "⬜ Fondo";
-  const pillsFondo = document.createElement("div");
-  pillsFondo.className = "modo-pills";
-  grupoFondo.append(etqFondo, pillsFondo, selFondo);
-
-  const grupoMedios = document.createElement("div");
-  grupoMedios.className = "bloque-visual-grupo";
-  const etqMedios = document.createElement("span");
-  etqMedios.className = "etiqueta-mini";
-  etqMedios.textContent = "Multimedia";
-
-  const mediosGrid = document.createElement("div");
-  mediosGrid.className = "medios-grid";
-
-  const crearTarjetaMedio = (titulo, simboloVacio, srcInicial, onSubir, onQuitar) => {
-    const card = document.createElement("div");
-    card.className = "medio-card";
-    const t = document.createElement("span");
-    t.className = "medio-titulo";
-    t.textContent = titulo;
-    const thumb = document.createElement("div");
-    thumb.className = "medio-thumb-box";
-    const pintarThumb = (src) => {
-      thumb.innerHTML = "";
-      if (src) {
-        const img = document.createElement("img");
-        img.src = src;
-        img.alt = "";
-        thumb.appendChild(img);
-      } else {
-        const s = document.createElement("span");
-        s.className = "medio-vacio";
-        s.textContent = simboloVacio;
-        thumb.appendChild(s);
-      }
-    };
-    pintarThumb(srcInicial);
-
-    const btns = document.createElement("div");
-    btns.className = "medio-btns";
-    const lblSub = document.createElement("label");
-    lblSub.className = "btn-mini-subir";
-    lblSub.textContent = "↑";
-    const inpSub = document.createElement("input");
-    inpSub.type = "file";
-    inpSub.accept = "image/*";
-    inpSub.addEventListener("change", async (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const nueva = await onSubir(f);
-      pintarThumb(nueva);
-    });
-    lblSub.appendChild(inpSub);
-
-    const btnQuit = document.createElement("button");
-    btnQuit.type = "button";
-    btnQuit.className = "btn-mini-quitar";
-    btnQuit.textContent = "✕";
-    btnQuit.addEventListener("click", () => {
-      inpSub.value = "";
-      onQuitar();
-      pintarThumb("");
-    });
-
-    btns.append(lblSub, btnQuit);
-    card.append(t, thumb, btns);
-    return card;
-  };
-
-  mediosGrid.append(
-    crearTarjetaMedio("🖼 Perfil 1:1", "🖼?", borradorLogo, async (f) => {
-      borradorLogo = await recortarPerfilCuadrado(f, 512, 0.86);
-      if (selModo.value === "solo-nombre") {
-        selModo.value = "solo-logo";
-        pillsEdit.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 0));
-      }
-      return borradorLogo;
-    }, () => {
-      borradorLogo = "";
-      selModo.value = "solo-nombre";
-      pillsEdit.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 2));
-    }),
-    crearTarjetaMedio("🏞 Portada", "🏞?", borradorBanner, async (f) => {
-      borradorBanner = await comprimirFoto(f, 1280, 0.8);
-      return borradorBanner;
-    }, () => {
-      borradorBanner = "";
-    }),
-    crearTarjetaMedio("🌄 Papel tapiz", "🌄?", borradorFondo, async (f) => {
-      borradorFondo = await comprimirFoto(f, 900, 0.72);
-      selFondo.value = "imagen";
-      pillsFondo.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 2));
-      return borradorFondo;
-    }, () => {
-      borradorFondo = "";
-      selFondo.value = "blanco";
-      pillsFondo.querySelectorAll(".pill-btn").forEach((b, i) => b.classList.toggle("activa", i === 0));
-    })
-  );
-  grupoMedios.append(etqMedios, mediosGrid);
-
-  TEMAS_VISUALES.forEach(([val, bg, etq]) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "swatch-btn";
-    btn.style.background = bg;
-    btn.textContent = etq;
-    if (selTema.value === val) btn.classList.add("activa");
-    btn.addEventListener("click", () => {
-      selTema.value = val;
-      rgbBox.style.display = val === "rgb" ? "block" : "none";
-      swatchesEdit.querySelectorAll(".swatch-btn").forEach((b) => b.classList.remove("activa"));
-      btn.classList.add("activa");
-    });
-    swatchesEdit.appendChild(btn);
-  });
-
-  MODOS_VISUALES.forEach(([val, etq]) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "pill-btn";
-    btn.textContent = etq;
-    if (selModo.value === val) btn.classList.add("activa");
-    btn.addEventListener("click", () => {
-      selModo.value = val;
-      pillsEdit.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("activa"));
-      btn.classList.add("activa");
-    });
-    pillsEdit.appendChild(btn);
-  });
-
-  FONDOS_VISUALES.forEach(([val, etq]) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "pill-btn";
-    btn.textContent = etq;
-    if (selFondo.value === val) btn.classList.add("activa");
-    btn.addEventListener("click", () => {
-      selFondo.value = val;
-      pillsFondo.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("activa"));
-      btn.classList.add("activa");
-    });
-    pillsFondo.appendChild(btn);
-  });
-
-  picker.addEventListener("input", () => {
-    const rgb = hexToRgb(picker.value);
-    cR.i.value = rgb.r;
-    cG.i.value = rgb.g;
-    cB.i.value = rgb.b;
-  });
-  [cR.i, cG.i, cB.i].forEach((i) => {
-    i.addEventListener("input", () => {
-      const r = clampRgb(cR.i.value);
-      const g = clampRgb(cG.i.value);
-      const b = clampRgb(cB.i.value);
-      cR.i.value = r;
-      cG.i.value = g;
-      cB.i.value = b;
-      picker.value = rgbToHex(r, g, b);
-    });
-  });
-
-  const btnGuardar = document.createElement("button");
-  btnGuardar.type = "button";
-  btnGuardar.className = "btn";
-  btnGuardar.textContent = "💾 Guardar";
-  btnGuardar.addEventListener("click", async () => {
-    const actualizado = {
-      ...proyectoActual,
-      nombre: inpNombre.value.trim() || proyectoActual.nombre,
-      descripcion: inpDesc.value.trim(),
-      tema: selTema.value,
-      rgb: { r: clampRgb(cR.i.value), g: clampRgb(cG.i.value), b: clampRgb(cB.i.value) },
-      modoMarca: selModo.value,
-      tipoFondo: selFondo.value,
-      logo: borradorLogo,
-      banner: borradorBanner,
-      fondo: borradorFondo
-    };
-    await guardarProyecto(actualizado);
-    ajustesAbiertos = false;
-    await cargar();
-  });
-
-  const grupoProyecto = document.createElement("div");
-  grupoProyecto.className = "bloque-visual-grupo";
-  const etqProy = document.createElement("span");
-  etqProy.className = "etiqueta-mini";
-  etqProy.textContent = "Proyecto";
-
-  const btnDup = document.createElement("button");
-  btnDup.type = "button";
-  btnDup.className = "btn-secundario";
-  btnDup.textContent = "⧉ Duplicar proyecto";
-  btnDup.addEventListener("click", async () => {
-    const nuevoId = await guardarProyecto({
-      nombre: `${proyectoActual.nombre} (Copia)`,
-      descripcion: proyectoActual.descripcion || "",
-      tema: proyectoActual.tema || "neutro",
-      rgb: proyectoActual.rgb || { r: 219, g: 39, b: 119 },
-      logo: proyectoActual.logo || "",
-      modoMarca: proyectoActual.modoMarca || (proyectoActual.logo ? "solo-logo" : "solo-nombre"),
-      tipoFondo: proyectoActual.tipoFondo || (proyectoActual.fondo ? "imagen" : "blanco"),
-      banner: proyectoActual.banner || "",
-      fondo: proyectoActual.fondo || ""
-    });
-    const prods = await listarProductos(proyectoActual.id);
-    for (const p of prods) {
-      const clon = { ...p };
-      delete clon.id;
-      clon.proyectoId = nuevoId;
-      await agregarProducto(clon);
-    }
-    await cambiarProyectoActivo(nuevoId);
-    ajustesAbiertos = false;
-    await cargar();
-  });
-
-  const btnBorrar = document.createElement("button");
-  btnBorrar.type = "button";
-  btnBorrar.className = "btn-peligro";
-  btnBorrar.textContent = "🗑 Borrar proyecto";
-  btnBorrar.addEventListener("click", async () => {
-    if (!confirm(`¿Borrar "${proyectoActual.nombre}"?`)) return;
-    if (!confirm(`¿Confirmar borrar "${proyectoActual.nombre}"?`)) return;
-    await borrarProyectoYProductos(proyectoActual.id);
-    const restantes = await listarProyectos();
-    await cambiarProyectoActivo(restantes.length > 0 ? restantes[0].id : null);
-    dentroDeProyecto = false;
-    ajustesAbiertos = false;
-    agregarProdAbierto = false;
-    vendidosAbierto = false;
-    await cargar();
-  });
-
-  grupoProyecto.append(etqProy, btnDup, btnBorrar);
-  panel.append(grupoDatos, grupoColor, rgbBox, grupoModo, grupoFondo, grupoMedios, btnGuardar, grupoProyecto);
-  cont.appendChild(panel);
-}
-
 function renderAlbumes(filtro = "") {
   const grid = document.getElementById("grid-albumes");
+  if (!grid) return;
   grid.innerHTML = "";
   const q = normalizarTexto(filtro);
   const filtrados = todosProyectos.filter((p) => normalizarTexto(p.nombre).includes(q));
@@ -632,7 +295,6 @@ function renderAlbumes(filtro = "") {
       await cambiarProyectoActivo(proy.id);
       proyectoActual = proy;
       dentroDeProyecto = true;
-      ajustesAbiertos = false;
       agregarProdAbierto = false;
       vendidosAbierto = false;
       await cargar();
@@ -726,7 +388,6 @@ document.getElementById("btn-agregar-prod-vista").addEventListener("click", () =
   if (!proyectoActual) return;
   agregarProdAbierto = !agregarProdAbierto;
   if (agregarProdAbierto) {
-    ajustesAbiertos = false;
     vendidosAbierto = false;
   }
   sincronizarPanelesProyecto();
@@ -736,7 +397,6 @@ document.getElementById("btn-vendidos-vista").addEventListener("click", () => {
   if (!proyectoActual) return;
   vendidosAbierto = !vendidosAbierto;
   if (vendidosAbierto) {
-    ajustesAbiertos = false;
     agregarProdAbierto = false;
   }
   sincronizarPanelesProyecto();
@@ -760,8 +420,11 @@ document.getElementById("form-agregar-prod-vista").addEventListener("submit", as
   const existentes = await listarProductos(proyectoActual.id);
   const similar = buscarProductoSimilar(existentes, nombre);
   if (similar) {
+    const cantActual = Number.isFinite(Number(similar.cantidad)) && Number(similar.cantidad) > 0
+      ? Number(similar.cantidad)
+      : 0;
     const resp = prompt(
-      `Ya existe "${similar.nombre}" (${similar.cantidad}). ¿Sumar?`,
+      `Ya existe "${similar.nombre}" (${cantActual}). ¿Sumar?`,
       String(cantidad)
     );
     if (resp === null) return;
@@ -769,20 +432,23 @@ document.getElementById("form-agregar-prod-vista").addEventListener("submit", as
     if (Number.isInteger(sumar) && sumar >= 1) {
       await guardarCambios({
         ...similar,
-        cantidad: similar.cantidad + sumar,
+        nombre: similar.nombre || nombre,
+        precio: Number.isFinite(precio) ? precio : (Number(similar.precio) || 0),
+        cantidad: cantActual + sumar,
         vendido: false
       });
       resetearFormNuevoProducto();
       agregarProdAbierto = false;
+      vendidosAbierto = false;
       await cargar();
-      return;
     }
+    return;
   }
 
   await agregarProducto({
     proyectoId: proyectoActual.id,
     nombre,
-    precio,
+    precio: Number.isFinite(precio) ? precio : 0,
     cantidad,
     figura,
     foto: nuevoProdFoto,
@@ -790,6 +456,7 @@ document.getElementById("form-agregar-prod-vista").addEventListener("submit", as
   });
   resetearFormNuevoProducto();
   agregarProdAbierto = false;
+  vendidosAbierto = false;
   await cargar();
 });
 
@@ -853,17 +520,221 @@ document.getElementById("form-editar-prod").addEventListener("submit", async (e)
     cantidad,
     figura,
     foto: editFotoActual,
-    vendido: cantidad === 0 ? true : editandoProd.vendido
+    vendido: cantidad === 0 ? true : false
   });
   cerrarModalEditar();
-  cargar();
+  await cargar();
+});
+
+function pintarPreviewModalPagina() {
+  const avBox = document.getElementById("fb-preview-logo");
+  const banBox = document.getElementById("fb-preview-banner");
+  const fondBox = document.getElementById("fb-preview-fondo");
+  if (avBox) {
+    avBox.innerHTML = fbBorradorLogo
+      ? `<img src="${fbBorradorLogo}" alt="Perfil">`
+      : "<span>🖼?</span>";
+  }
+  if (banBox) {
+    banBox.innerHTML = fbBorradorBanner
+      ? `<img src="${fbBorradorBanner}" alt="Portada">`
+      : "<span>🏞?</span>";
+  }
+  if (fondBox) {
+    fondBox.innerHTML = fbBorradorFondo
+      ? `<img src="${fbBorradorFondo}" alt="Papel tapiz">`
+      : `<span class="medio-vacio">🌄?</span>`;
+  }
+}
+
+function sincronizarRgbModal(origen) {
+  const picker = document.getElementById("fb-color-picker");
+  const inpR = document.getElementById("fb-r");
+  const inpG = document.getElementById("fb-g");
+  const inpB = document.getElementById("fb-b");
+  if (!picker || !inpR || !inpG || !inpB) return;
+  if (origen === "picker") {
+    const rgb = hexToRgb(picker.value);
+    inpR.value = rgb.r;
+    inpG.value = rgb.g;
+    inpB.value = rgb.b;
+  } else {
+    const r = clampRgb(inpR.value);
+    const g = clampRgb(inpG.value);
+    const b = clampRgb(inpB.value);
+    inpR.value = r;
+    inpG.value = g;
+    inpB.value = b;
+    picker.value = rgbToHex(r, g, b);
+  }
+}
+
+function abrirModalEditarPagina() {
+  if (!proyectoActual) return;
+  fbBorradorLogo = proyectoActual.logo || "";
+  fbBorradorBanner = proyectoActual.banner || "";
+  fbBorradorFondo = proyectoActual.fondo || "";
+  document.getElementById("fb-edit-nombre").value = proyectoActual.nombre || "";
+  document.getElementById("fb-edit-desc").value = proyectoActual.descripcion || "";
+  document.getElementById("fb-edit-ubicacion").value = proyectoActual.ubicacion || "177A Bleecker Street, Greenwich Village, New York";
+  document.getElementById("fb-edit-logo").value = "";
+  document.getElementById("fb-edit-banner").value = "";
+  document.getElementById("fb-edit-fondo").value = "";
+
+  const selTema = document.getElementById("fb-edit-tema");
+  selTema.value = proyectoActual.tema || "neutro";
+  const rgbInit = proyectoActual.rgb || { r: 219, g: 39, b: 119 };
+  document.getElementById("fb-r").value = clampRgb(rgbInit.r);
+  document.getElementById("fb-g").value = clampRgb(rgbInit.g);
+  document.getElementById("fb-b").value = clampRgb(rgbInit.b);
+  document.getElementById("fb-color-picker").value = rgbToHex(rgbInit.r, rgbInit.g, rgbInit.b);
+  document.getElementById("fb-box-rgb").style.display = selTema.value === "rgb" ? "block" : "none";
+
+  const selFondo = document.getElementById("fb-edit-tipo-fondo");
+  selFondo.value = proyectoActual.tipoFondo || (proyectoActual.fondo ? "imagen" : "blanco");
+
+  montarSwatches("fb-swatches", selTema, () => {
+    document.getElementById("fb-box-rgb").style.display = selTema.value === "rgb" ? "block" : "none";
+  });
+  montarPills("fb-fondo-modos", FONDOS_VISUALES, selFondo, "fmodo", () => {});
+
+  pintarPreviewModalPagina();
+  document.getElementById("modal-editar-pagina").style.display = "flex";
+}
+
+function cerrarModalEditarPagina() {
+  document.getElementById("modal-editar-pagina").style.display = "none";
+}
+
+document.getElementById("btn-editar-pagina").addEventListener("click", abrirModalEditarPagina);
+document.getElementById("cerrar-editar-pagina").addEventListener("click", cerrarModalEditarPagina);
+
+document.getElementById("fb-edit-logo").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  fbBorradorLogo = await recortarPerfilCuadrado(f, 512, 0.86);
+  pintarPreviewModalPagina();
+});
+
+document.getElementById("fb-quitar-logo").addEventListener("click", () => {
+  fbBorradorLogo = "";
+  document.getElementById("fb-edit-logo").value = "";
+  pintarPreviewModalPagina();
+});
+
+document.getElementById("fb-edit-banner").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  fbBorradorBanner = await comprimirFoto(f, 1280, 0.8);
+  pintarPreviewModalPagina();
+});
+
+document.getElementById("fb-quitar-banner").addEventListener("click", () => {
+  fbBorradorBanner = "";
+  document.getElementById("fb-edit-banner").value = "";
+  pintarPreviewModalPagina();
+});
+
+document.getElementById("fb-color-picker").addEventListener("input", () => sincronizarRgbModal("picker"));
+["fb-r", "fb-g", "fb-b"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", () => sincronizarRgbModal("rgb"));
+});
+
+document.getElementById("fb-edit-fondo").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  fbBorradorFondo = await comprimirFoto(f, 900, 0.72);
+  document.getElementById("fb-edit-tipo-fondo").value = "imagen";
+  montarPills("fb-fondo-modos", FONDOS_VISUALES, document.getElementById("fb-edit-tipo-fondo"), "fmodo", () => {});
+  pintarPreviewModalPagina();
+});
+
+document.getElementById("fb-quitar-fondo").addEventListener("click", () => {
+  fbBorradorFondo = "";
+  document.getElementById("fb-edit-fondo").value = "";
+  if (document.getElementById("fb-edit-tipo-fondo").value === "imagen") {
+    document.getElementById("fb-edit-tipo-fondo").value = "blanco";
+    montarPills("fb-fondo-modos", FONDOS_VISUALES, document.getElementById("fb-edit-tipo-fondo"), "fmodo", () => {});
+  }
+  pintarPreviewModalPagina();
+});
+
+document.getElementById("fb-guardar-pagina").addEventListener("click", async () => {
+  if (!proyectoActual) return;
+  const nombre = document.getElementById("fb-edit-nombre").value.trim() || proyectoActual.nombre;
+  const descripcion = document.getElementById("fb-edit-desc").value.trim();
+  const ubicacion = document.getElementById("fb-edit-ubicacion").value.trim() || "177A Bleecker Street, Greenwich Village, New York";
+  const tema = document.getElementById("fb-edit-tema").value;
+  const tipoFondo = document.getElementById("fb-edit-tipo-fondo").value;
+  const rgb = {
+    r: clampRgb(document.getElementById("fb-r").value),
+    g: clampRgb(document.getElementById("fb-g").value),
+    b: clampRgb(document.getElementById("fb-b").value)
+  };
+  const modoMarca = fbBorradorLogo ? "logo-y-nombre" : "solo-nombre";
+
+  await guardarProyecto({
+    ...proyectoActual,
+    nombre,
+    descripcion,
+    ubicacion,
+    tema,
+    rgb,
+    tipoFondo,
+    logo: fbBorradorLogo,
+    banner: fbBorradorBanner,
+    fondo: fbBorradorFondo,
+    modoMarca
+  });
+  cerrarModalEditarPagina();
+  await cargar();
+});
+
+document.getElementById("fb-duplicar-pagina").addEventListener("click", async () => {
+  if (!proyectoActual) return;
+  const nuevoId = await guardarProyecto({
+    nombre: `${proyectoActual.nombre} (Copia)`,
+    descripcion: proyectoActual.descripcion || "",
+    ubicacion: proyectoActual.ubicacion || "",
+    tema: proyectoActual.tema || "neutro",
+    rgb: proyectoActual.rgb || { r: 219, g: 39, b: 119 },
+    logo: proyectoActual.logo || "",
+    modoMarca: proyectoActual.logo ? "logo-y-nombre" : "solo-nombre",
+    tipoFondo: proyectoActual.tipoFondo || (proyectoActual.fondo ? "imagen" : "blanco"),
+    banner: proyectoActual.banner || "",
+    fondo: proyectoActual.fondo || ""
+  });
+  const prods = await listarProductos(proyectoActual.id);
+  for (const p of prods) {
+    const clon = { ...p };
+    delete clon.id;
+    clon.proyectoId = nuevoId;
+    await agregarProducto(clon);
+  }
+  await cambiarProyectoActivo(nuevoId);
+  cerrarModalEditarPagina();
+  await cargar();
+});
+
+document.getElementById("fb-borrar-pagina").addEventListener("click", async () => {
+  if (!proyectoActual) return;
+  if (!confirm(`¿Borrar "${proyectoActual.nombre}"?`)) return;
+  if (!confirm(`¿Confirmar borrar "${proyectoActual.nombre}"?`)) return;
+  await borrarProyectoYProductos(proyectoActual.id);
+  const restantes = await listarProyectos();
+  await cambiarProyectoActivo(restantes.length > 0 ? restantes[0].id : null);
+  dentroDeProyecto = false;
+  agregarProdAbierto = false;
+  vendidosAbierto = false;
+  cerrarModalEditarPagina();
+  await cargar();
 });
 
 function renderVendidosProyecto() {
   const box = document.getElementById("grid-vendidos-proyecto");
   if (!box) return;
   box.innerHTML = "";
-  const vendidos = datos.filter((p) => p.vendido || p.cantidad <= 0);
+  const vendidos = datos.filter((p) => p.vendido || Number(p.cantidad) <= 0);
   if (vendidos.length === 0) {
     const div = document.createElement("div");
     div.className = "vacio";
@@ -919,10 +790,11 @@ function renderVendidosProyecto() {
 
 function renderCatalogo(filtro = "") {
   const box = document.getElementById("catalogo");
+  if (!box) return;
   box.innerHTML = "";
   const q = normalizarTexto(filtro);
   const visibles = datos.filter(
-    (p) => !p.vendido && p.cantidad > 0 && normalizarTexto(p.nombre).includes(q)
+    (p) => !p.vendido && Number(p.cantidad) > 0 && normalizarTexto(p.nombre).includes(q)
   );
   if (visibles.length === 0) {
     const div = document.createElement("div");
@@ -939,13 +811,15 @@ function renderCatalogo(filtro = "") {
     const visual = crearElementoVisual(p);
     const fig = document.createElement("span");
     fig.className = "figura";
-    fig.textContent = p.figura;
+    fig.textContent = p.figura || "circulo";
 
     const nom = document.createElement("strong");
     nom.textContent = p.nombre;
 
     const info = document.createElement("span");
-    info.textContent = `${p.precio.toFixed(2)} · ×${p.cantidad}`;
+    const precioNum = Number(p.precio || 0);
+    const cantNum = Number(p.cantidad || 0);
+    info.textContent = `${precioNum.toFixed(2)} · ×${cantNum}`;
 
     const acciones = document.createElement("div");
     acciones.className = "tarjeta-acciones";
@@ -955,17 +829,17 @@ function renderCatalogo(filtro = "") {
     btnTacharCant.className = "btn-principal";
     btnTacharCant.textContent = "✓ Tachar";
     btnTacharCant.addEventListener("click", async () => {
-      const resp = prompt(`¿Cuantas unidades? (Disp: ${p.cantidad})`, "1");
+      const resp = prompt(`¿Cuantas unidades? (Disp: ${cantNum})`, "1");
       if (resp === null) return;
       const cant = Number(resp);
-      if (!Number.isInteger(cant) || cant < 1 || cant > p.cantidad) return;
+      if (!Number.isInteger(cant) || cant < 1 || cant > cantNum) return;
       if (!confirm(`¿Tachar ${cant}?`)) return;
-      if (p.cantidad - cant > 0) {
-        await guardarCambios({ ...p, cantidad: p.cantidad - cant });
+      if (cantNum - cant > 0) {
+        await guardarCambios({ ...p, cantidad: cantNum - cant });
       } else {
         await guardarCambios({ ...p, cantidad: 0, vendido: true });
       }
-      cargar();
+      await cargar();
     });
 
     const fila1 = document.createElement("div");
@@ -976,12 +850,12 @@ function renderCatalogo(filtro = "") {
     btnSumar.className = "btn-suave";
     btnSumar.textContent = "+ Stock";
     btnSumar.addEventListener("click", async () => {
-      const resp = prompt(`¿Cuantas agregar?`, "1");
+      const resp = prompt("¿Cuantas agregar?", "1");
       if (resp === null) return;
       const sumar = Number(resp);
       if (!Number.isInteger(sumar) || sumar < 1) return;
-      await guardarCambios({ ...p, cantidad: p.cantidad + sumar, vendido: false });
-      cargar();
+      await guardarCambios({ ...p, cantidad: cantNum + sumar, vendido: false });
+      await cargar();
     });
 
     const btnTacharTodo = document.createElement("button");
@@ -989,9 +863,9 @@ function renderCatalogo(filtro = "") {
     btnTacharTodo.className = "btn-alerta";
     btnTacharTodo.textContent = "✕ Todo";
     btnTacharTodo.addEventListener("click", async () => {
-      if (!confirm(`¿Tachar todo (${p.cantidad})?`)) return;
+      if (!confirm(`¿Tachar todo (${cantNum})?`)) return;
       await guardarCambios({ ...p, cantidad: 0, vendido: true });
-      cargar();
+      await cargar();
     });
 
     fila1.append(btnSumar, btnTacharTodo);
@@ -1011,9 +885,9 @@ function renderCatalogo(filtro = "") {
     btnBorrar.textContent = "🗑";
     btnBorrar.addEventListener("click", async () => {
       if (!confirm(`¿Borrar "${p.nombre}"?`)) return;
-      if (!confirm(`¿Confirmar borrar?`)) return;
+      if (!confirm("¿Confirmar borrar?")) return;
       await borrarProductoDefinitivo(p.id);
-      cargar();
+      await cargar();
     });
 
     fila2.append(btnEditar, btnBorrar);
@@ -1063,22 +937,12 @@ document.getElementById("btn-cancelar-proy").addEventListener("click", () => {
 
 document.getElementById("btn-volver-albumes").addEventListener("click", () => {
   dentroDeProyecto = false;
-  ajustesAbiertos = false;
   agregarProdAbierto = false;
   vendidosAbierto = false;
   cargar();
 });
 
-document.getElementById("btn-tuerca-activa").addEventListener("click", () => {
-  ajustesAbiertos = !ajustesAbiertos;
-  if (ajustesAbiertos) {
-    agregarProdAbierto = false;
-    vendidosAbierto = false;
-  }
-  sincronizarPanelesProyecto();
-});
-
-["proy-nombre", "proy-desc", "proy-tema", "proy-modo-marca", "proy-tipo-fondo"].forEach((id) => {
+["proy-nombre", "proy-desc", "proy-tema", "proy-tipo-fondo"].forEach((id) => {
   document.getElementById(id).addEventListener("input", actualizarVistaPreviaCrear);
   document.getElementById(id).addEventListener("change", actualizarVistaPreviaCrear);
 });
@@ -1135,10 +999,11 @@ document.getElementById("form-proyecto").addEventListener("submit", async (e) =>
   const nuevoId = await guardarProyecto({
     nombre,
     descripcion: document.getElementById("proy-desc").value.trim(),
+    ubicacion: document.getElementById("proy-ubicacion").value.trim(),
     tema: document.getElementById("proy-tema").value,
     rgb: obtenerRgbCrear(),
     logo: nuevoLogo,
-    modoMarca: document.getElementById("proy-modo-marca").value,
+    modoMarca: nuevoLogo ? "logo-y-nombre" : "solo-nombre",
     tipoFondo: document.getElementById("proy-tipo-fondo").value,
     banner: nuevoBanner,
     fondo: nuevoFondo
@@ -1150,7 +1015,6 @@ document.getElementById("form-proyecto").addEventListener("submit", async (e) =>
   nuevoBanner = "";
   nuevoFondo = "";
   dentroDeProyecto = true;
-  ajustesAbiertos = false;
   agregarProdAbierto = false;
   vendidosAbierto = false;
   await cargar();

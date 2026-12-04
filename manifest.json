@@ -1,6 +1,6 @@
 {
   "name": "Vitrina Visual",
-  "short_name": "Vitrina",
+  "short_name": "Vitrak Go",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#eef1f5",
