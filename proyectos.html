@@ -3,50 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Proyectos y Temas</title>
+  <title>Proyectos</title>
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
   <div id="capa-fondo" class="capa-fondo"></div>
   <header class="barra">
-    <h1 id="titulo-proyecto">Proyectos</h1>
+    <h1 id="titulo-proyecto" data-fijo="1">Proyectos</h1>
   </header>
   <main class="form-box">
-    <form id="form-proyecto">
-      <label>Nombre del proyecto o negocio<input type="text" id="proy-nombre" required></label>
-      <label>Esquema de color
+    <form id="form-proyecto" class="panel">
+      <h2>Crear proyecto</h2>
+      <label>Nombre del proyecto<input type="text" id="proy-nombre" required></label>
+      <label>Color del proyecto
         <select id="proy-tema">
-          <option value="rosa">Rosa Salon</option>
-          <option value="azul">Azul Clasico</option>
-          <option value="esmeralda">Verde Esmeralda</option>
-          <option value="ambar">Ambar Calido</option>
+          <option value="neutro">Neutro</option>
+          <option value="rosa">Rosa</option>
+          <option value="azul">Azul</option>
+          <option value="esmeralda">Esmeralda</option>
+          <option value="ambar">Ambar</option>
         </select>
       </label>
       <label class="btn-foto">
-        <span>Foto de fondo tematica (opcional)</span>
+        <span>Foto de fondo (opcional)</span>
         <input type="file" id="proy-fondo" accept="image/*">
       </label>
-      <img id="previa-fondo" class="previa" alt="Fondo del proyecto">
+      <img id="previa-fondo" class="previa" alt="Vista previa del fondo">
       <button type="button" id="quitar-fondo" class="btn-secundario">Quitar foto de fondo</button>
-      <button type="submit" class="btn">Crear proyecto y activar</button>
+      <button type="submit" class="btn">Crear y activar</button>
     </form>
 
-    <section class="lista-proyectos">
-      <h2>Editar proyecto actual</h2>
-      <label>Cambiar color del proyecto actual
+    <section id="seccion-editar" class="panel" style="display:none;">
+      <h2>Proyecto actual</h2>
+      <label>Cambiar color
         <select id="editar-tema">
-          <option value="rosa">Rosa Salon</option>
-          <option value="azul">Azul Clasico</option>
-          <option value="esmeralda">Verde Esmeralda</option>
-          <option value="ambar">Ambar Calido</option>
+          <option value="neutro">Neutro</option>
+          <option value="rosa">Rosa</option>
+          <option value="azul">Azul</option>
+          <option value="esmeralda">Esmeralda</option>
+          <option value="ambar">Ambar</option>
         </select>
       </label>
       <label class="btn-foto">
-        <span>Cambiar foto de fondo del actual</span>
+        <span>Cambiar foto de fondo</span>
         <input type="file" id="editar-fondo" accept="image/*">
       </label>
-      <button type="button" id="quitar-fondo-actual" class="btn-secundario">Quitar fondo actual</button>
-      <p id="estado-proy"></p>
+      <button type="button" id="quitar-fondo-actual" class="btn-secundario">Quitar fondo</button>
+      <p id="estado-proy" class="estado"></p>
     </section>
   </main>
   <nav class="nav">

@@ -57,5 +57,9 @@ document.getElementById("quitar-fondo-actual").addEventListener("click", async (
 (async () => {
   actual = await obtenerProyectoActivo();
   await aplicarTemaProyecto(actual);
-  document.getElementById("editar-tema").value = actual.tema || "rosa";
+  const secEditar = document.getElementById("seccion-editar");
+  if (actual) {
+    secEditar.style.display = "flex";
+    document.getElementById("editar-tema").value = actual.tema || "neutro";
+  }
 })();

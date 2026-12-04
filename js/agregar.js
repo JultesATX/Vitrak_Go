@@ -28,4 +28,10 @@ document.getElementById("form-prod").addEventListener("submit", async (e) => {
 (async () => {
   proyectoActual = await obtenerProyectoActivo();
   await aplicarTemaProyecto(proyectoActual);
+  const form = document.getElementById("form-prod");
+  const aviso = document.getElementById("aviso-sin-proyecto");
+  if (!proyectoActual) {
+    form.style.display = "none";
+    aviso.style.display = "block";
+  }
 })();

@@ -32,11 +32,19 @@ document.getElementById("importar").addEventListener("change", async (e) => {
     if (viejoId !== undefined) mapaId.set(viejoId, nuevoId);
   }
 
-  const activo = await obtenerProyectoActivo();
+  let activo = await obtenerProyectoActivo();
+  if (!activo && proys.length > 0) {
+    const todos = await listarProyectos();
+    if (todos.length > 0) {
+      await cambiarProyectoActivo(todos[0].id);
+      activo = todos[0];
+    }
+  }
+
   for (const item of prods) {
     const copia = { ...item };
     delete copia.id;
-    copia.proyectoId = mapaId.get(item.proyectoId) || activo.id;
+    copia.proyectoId = mapaId.get(item.proyectoId) || (activo ? activo.id : null);
     await agregarProducto(copia);
   }
   document.getElementById("estado").textContent = `Restaurados: ${prods.length} productos.`;

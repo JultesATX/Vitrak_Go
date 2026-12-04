@@ -1,5 +1,5 @@
 const DB_NAME = "VitrinaVisualDB";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const STORE_PRODUCTOS = "productos";
 const STORE_PROYECTOS = "proyectos";
 const STORE_AJUSTES = "ajustes";
@@ -66,18 +66,12 @@ async function escribirAjuste(clave, valor) {
 }
 
 async function obtenerProyectoActivo() {
-  let proyectos = await listarProyectos();
+  const proyectos = await listarProyectos();
   if (proyectos.length === 0) {
-    const idInicial = await guardarProyecto({
-      nombre: "Salon Principal",
-      tema: "rosa",
-      fondo: ""
-    });
-    await escribirAjuste("proyectoActivoId", idInicial);
-    proyectos = await listarProyectos();
+    return null;
   }
-  let activoId = await leerAjuste("proyectoActivoId");
-  let actual = proyectos.find((p) => p.id === activoId) || proyectos[0];
+  const activoId = await leerAjuste("proyectoActivoId");
+  const actual = proyectos.find((p) => p.id === activoId) || proyectos[0];
   if (actual.id !== activoId) {
     await escribirAjuste("proyectoActivoId", actual.id);
   }
@@ -89,16 +83,16 @@ async function cambiarProyectoActivo(id) {
 }
 
 async function aplicarTemaProyecto(proy) {
-  document.body.dataset.tema = proy.tema || "rosa";
+  document.body.dataset.tema = proy && proy.tema ? proy.tema : "neutro";
   const titulos = document.querySelectorAll("#titulo-proyecto");
   titulos.forEach((el) => {
     if (el.dataset.fijo !== "1") {
-      el.textContent = proy.nombre;
+      el.textContent = proy ? proy.nombre : "Vitrina";
     }
   });
   const capa = document.getElementById("capa-fondo");
   if (capa) {
-    if (proy.fondo) {
+    if (proy && proy.fondo) {
       capa.style.backgroundImage = `url("${proy.fondo}")`;
       capa.classList.add("activa");
     } else {

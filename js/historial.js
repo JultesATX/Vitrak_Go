@@ -3,7 +3,21 @@ async function cargarVendidos() {
   await aplicarTemaProyecto(proy);
   const box = document.getElementById("vendidos");
   box.innerHTML = "";
+  if (!proy) {
+    const div = document.createElement("div");
+    div.className = "vacio";
+    div.textContent = "Crea o selecciona un proyecto para ver vendidos.";
+    box.appendChild(div);
+    return;
+  }
   const lista = (await listarProductos(proy.id)).filter((p) => p.vendido);
+  if (lista.length === 0) {
+    const div = document.createElement("div");
+    div.className = "vacio";
+    div.textContent = "No hay productos vendidos en este proyecto.";
+    box.appendChild(div);
+    return;
+  }
   lista.forEach((p) => {
     const card = document.createElement("article");
     card.className = "tarjeta vendida";

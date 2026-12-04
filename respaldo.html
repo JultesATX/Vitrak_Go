@@ -9,15 +9,17 @@
 <body>
   <div id="capa-fondo" class="capa-fondo"></div>
   <header class="barra">
-    <h1 id="titulo-proyecto">Copia y Restaurar</h1>
+    <h1 id="titulo-proyecto" data-fijo="1">Copia y Restaurar</h1>
   </header>
   <main class="form-box">
-    <button type="button" id="exportar" class="btn">Exportar copia con fotos</button>
-    <label class="btn-foto">
-      <span>Importar copia</span>
-      <input type="file" id="importar" accept=".json,application/json">
-    </label>
-    <p id="estado"></p>
+    <div class="panel">
+      <button type="button" id="exportar" class="btn">Exportar copia con fotos</button>
+      <label class="btn-foto">
+        <span>Importar copia</span>
+        <input type="file" id="importar" accept=".json,application/json">
+      </label>
+      <p id="estado" class="estado"></p>
+    </div>
   </main>
   <nav class="nav">
     <a href="index.html">Vitrina</a>
