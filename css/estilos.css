@@ -117,6 +117,21 @@ body {
   gap: 12px;
 }
 
+.marca-proyecto {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-marca {
+  height: 38px;
+  max-width: 150px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+}
+
 .barra h1 {
   margin: 0;
   font-size: 1.25rem;
@@ -343,7 +358,20 @@ select:focus {
   display: none;
 }
 
-.previa.visible {
+.previa-logo {
+  max-width: 180px;
+  max-height: 76px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  padding: 6px;
+  display: none;
+}
+
+.previa.visible,
+.previa-logo.visible {
   display: block;
 }
 

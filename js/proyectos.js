@@ -1,4 +1,5 @@
 let nuevoFondo = "";
+let nuevoLogo = "";
 let actual = null;
 
 function refrescarVistaActual() {
@@ -10,7 +11,35 @@ function refrescarVistaActual() {
   secEditar.style.display = "flex";
   document.getElementById("nombre-actual-titulo").textContent = `Proyecto actual: ${actual.nombre}`;
   document.getElementById("editar-tema").value = actual.tema || "neutro";
+  document.getElementById("editar-modo-marca").value = actual.modoMarca || (actual.logo ? "solo-logo" : "solo-nombre");
+  const previaEditLogo = document.getElementById("editar-previa-logo");
+  if (actual.logo) {
+    previaEditLogo.src = actual.logo;
+    previaEditLogo.classList.add("visible");
+  } else {
+    previaEditLogo.src = "";
+    previaEditLogo.classList.remove("visible");
+  }
 }
+
+document.getElementById("proy-logo").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  nuevoLogo = await comprimirFoto(file, 360, 0.85);
+  const img = document.getElementById("previa-logo");
+  img.src = nuevoLogo;
+  img.classList.add("visible");
+  document.getElementById("quitar-logo").style.display = "block";
+});
+
+document.getElementById("quitar-logo").addEventListener("click", () => {
+  nuevoLogo = "";
+  document.getElementById("proy-logo").value = "";
+  const img = document.getElementById("previa-logo");
+  img.src = "";
+  img.classList.remove("visible");
+  document.getElementById("quitar-logo").style.display = "none";
+});
 
 document.getElementById("proy-fondo").addEventListener("change", async (e) => {
   const file = e.target.files[0];
@@ -33,8 +62,15 @@ document.getElementById("form-proyecto").addEventListener("submit", async (e) =>
   e.preventDefault();
   const nombre = document.getElementById("proy-nombre").value.trim();
   const tema = document.getElementById("proy-tema").value;
+  const modoMarca = document.getElementById("proy-modo-marca").value;
   if (!nombre) return;
-  const nuevoId = await guardarProyecto({ nombre, tema, fondo: nuevoFondo });
+  const nuevoId = await guardarProyecto({
+    nombre,
+    tema,
+    logo: nuevoLogo,
+    modoMarca,
+    fondo: nuevoFondo
+  });
   await cambiarProyectoActivo(nuevoId);
   location.href = "index.html";
 });
@@ -45,6 +81,36 @@ document.getElementById("editar-tema").addEventListener("change", async (e) => {
   await guardarProyecto(actual);
   await aplicarTemaProyecto(actual);
   document.getElementById("estado-proy").textContent = "Color actualizado.";
+});
+
+document.getElementById("editar-logo").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file || !actual) return;
+  const logo = await comprimirFoto(file, 360, 0.85);
+  const modoMarca = actual.modoMarca === "solo-nombre" ? "solo-logo" : (actual.modoMarca || "solo-logo");
+  actual = { ...actual, logo, modoMarca };
+  await guardarProyecto(actual);
+  await aplicarTemaProyecto(actual);
+  refrescarVistaActual();
+  document.getElementById("estado-proy").textContent = "Logo actualizado.";
+});
+
+document.getElementById("editar-modo-marca").addEventListener("change", async (e) => {
+  if (!actual) return;
+  actual = { ...actual, modoMarca: e.target.value };
+  await guardarProyecto(actual);
+  await aplicarTemaProyecto(actual);
+  document.getElementById("estado-proy").textContent = "Visualizacion de marca actualizada.";
+});
+
+document.getElementById("quitar-logo-actual").addEventListener("click", async () => {
+  if (!actual) return;
+  actual = { ...actual, logo: "", modoMarca: "solo-nombre" };
+  document.getElementById("editar-logo").value = "";
+  await guardarProyecto(actual);
+  await aplicarTemaProyecto(actual);
+  refrescarVistaActual();
+  document.getElementById("estado-proy").textContent = "Logo quitado.";
 });
 
 document.getElementById("editar-fondo").addEventListener("change", async (e) => {
@@ -71,6 +137,8 @@ document.getElementById("btn-duplicar").addEventListener("click", async () => {
   const nuevoId = await guardarProyecto({
     nombre: copiaNombre,
     tema: actual.tema || "neutro",
+    logo: actual.logo || "",
+    modoMarca: actual.modoMarca || (actual.logo ? "solo-logo" : "solo-nombre"),
     fondo: actual.fondo || ""
   });
   const productosOrig = await listarProductos(actual.id);

@@ -148,10 +148,38 @@ async function aplicarTemaProyecto(proy) {
   document.body.dataset.tema = proy && proy.tema ? proy.tema : "neutro";
   const titulos = document.querySelectorAll("#titulo-proyecto");
   titulos.forEach((el) => {
-    if (el.dataset.fijo !== "1") {
-      el.textContent = proy ? proy.nombre : "Vitrina";
+    if (el.dataset.fijo === "1") {
+      el.textContent = el.dataset.textoBase || el.textContent;
+      return;
+    }
+    if (!el.dataset.textoBase) {
+      el.dataset.textoBase = el.textContent;
+    }
+    const existenteLogo = el.parentElement.querySelector(".logo-marca");
+    if (existenteLogo) existenteLogo.remove();
+
+    if (!proy) {
+      el.textContent = el.dataset.textoBase;
+      return;
+    }
+
+    const modo = proy.modoMarca || (proy.logo ? "solo-logo" : "solo-nombre");
+    if (proy.logo && (modo === "solo-logo" || modo === "logo-y-nombre")) {
+      const img = document.createElement("img");
+      img.src = proy.logo;
+      img.alt = proy.nombre;
+      img.className = "logo-marca";
+      el.parentElement.insertBefore(img, el);
+      if (modo === "solo-logo") {
+        el.textContent = "";
+      } else {
+        el.textContent = proy.nombre;
+      }
+    } else {
+      el.textContent = proy.nombre;
     }
   });
+
   const capa = document.getElementById("capa-fondo");
   if (capa) {
     if (proy && proy.fondo) {

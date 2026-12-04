@@ -25,6 +25,8 @@ document.getElementById("importar").addEventListener("change", async (e) => {
     const nuevoId = await guardarProyecto({
       nombre: data.proyecto.nombre || "Proyecto importado",
       tema: data.proyecto.tema || "neutro",
+      logo: data.proyecto.logo || "",
+      modoMarca: data.proyecto.modoMarca || (data.proyecto.logo ? "solo-logo" : "solo-nombre"),
       fondo: data.proyecto.fondo || ""
     });
     for (const item of data.productos) {

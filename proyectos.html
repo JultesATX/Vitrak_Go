@@ -25,6 +25,19 @@
         </select>
       </label>
       <label class="btn-foto">
+        <span>Logo de marca (opcional)</span>
+        <input type="file" id="proy-logo" accept="image/*">
+      </label>
+      <img id="previa-logo" class="previa-logo" alt="Vista previa del logo">
+      <button type="button" id="quitar-logo" class="btn-secundario" style="display:none;">Quitar logo</button>
+      <label>Mostrar en encabezado
+        <select id="proy-modo-marca">
+          <option value="solo-logo">Solo logo (reemplaza nombre)</option>
+          <option value="logo-y-nombre">Logo y nombre</option>
+          <option value="solo-nombre">Solo nombre</option>
+        </select>
+      </label>
+      <label class="btn-foto">
         <span>Foto de fondo (opcional)</span>
         <input type="file" id="proy-fondo" accept="image/*">
       </label>
@@ -44,6 +57,19 @@
           <option value="ambar">Ambar</option>
         </select>
       </label>
+      <label class="btn-foto">
+        <span>Cambiar o agregar logo de marca</span>
+        <input type="file" id="editar-logo" accept="image/*">
+      </label>
+      <img id="editar-previa-logo" class="previa-logo" alt="Logo actual del proyecto">
+      <label>Mostrar en encabezado
+        <select id="editar-modo-marca">
+          <option value="solo-logo">Solo logo (reemplaza nombre)</option>
+          <option value="logo-y-nombre">Logo y nombre</option>
+          <option value="solo-nombre">Solo nombre</option>
+        </select>
+      </label>
+      <button type="button" id="quitar-logo-actual" class="btn-secundario">Quitar logo actual</button>
       <label class="btn-foto">
         <span>Cambiar foto de fondo</span>
         <input type="file" id="editar-fondo" accept="image/*">
